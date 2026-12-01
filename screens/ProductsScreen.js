@@ -4,13 +4,12 @@ import {
   View,
   Text,
   TextInput,
-  Image,
   FlatList,
-  Pressable,
   StyleSheet,
 } from 'react-native';
 
 import colors from '../theme/colors';
+import ProductCard from '../components/ProductCard';
 
 const ProductsScreen = ({ navigation, productos }) => {
 
@@ -100,9 +99,9 @@ const ProductsScreen = ({ navigation, productos }) => {
 
         renderItem={({ item }) => (
 
-          <Pressable
+          <ProductCard
 
-            style={styles.card}
+            producto={item}
 
             onPress={() =>
               navigation.navigate('ProductDetail', {
@@ -110,99 +109,7 @@ const ProductsScreen = ({ navigation, productos }) => {
               })
             }
 
-          >
-
-            <View style={styles.row}>
-
-              {/* Fotografía */}
-
-              {item.imagen ? (
-
-                <Image
-                  source={{ uri: item.imagen }}
-                  style={styles.image}
-                  resizeMode="contain"
-                />
-
-              ) : (
-
-                <View style={styles.imagePlaceholder}>
-
-                  <Text style={styles.placeholderText}>
-                    Sin foto
-                  </Text>
-
-                </View>
-
-              )}
-
-              {/* Información del producto */}
-
-              <View style={styles.info}>
-
-                <Text style={styles.name}>
-                  {item.nombre}
-                </Text>
-
-                <Text style={styles.category}>
-                  {item.categoria}
-                </Text>
-
-                <Text style={styles.description}>
-                  Código: {item.codigoBarras}
-                </Text>
-
-                <Text style={styles.price}>
-                  {item.precio.toLocaleString('es-PY')} Gs.
-                </Text>
-
-              </View>
-
-            </View>
-
-            <View style={styles.divider} />
-
-            {/* Estado de las existencias */}
-
-            <View style={styles.footer}>
-
-              <View style={[
-                styles.stockBadge,
-
-                item.stock <= item.stockMinimo
-                  ? styles.lowStockBadge
-                  : styles.normalStockBadge
-              ]}>
-
-                <Text style={[
-                  styles.stock,
-
-                  item.stock <= item.stockMinimo
-                    ? styles.lowStock
-                    : styles.normalStock
-                ]}>
-
-                  Stock: {item.stock} unidades
-
-                </Text>
-
-              </View>
-
-              <Text style={styles.detail}>
-                Ver detalles ›
-              </Text>
-
-            </View>
-
-            {item.stock <= item.stockMinimo && (
-
-              <Text style={styles.warning}>
-                Stock bajo · Reposición necesaria
-              </Text>
-
-            )}
-
-          </Pressable>
+          />
 
         )}
 
@@ -212,7 +119,7 @@ const ProductsScreen = ({ navigation, productos }) => {
   );
 };
 
-// 4. Estilos
+// 4. Estilos exclusivos de la pantalla
 
 const styles = StyleSheet.create({
 
@@ -261,125 +168,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: colors.accent,
     fontWeight: 'bold',
-  },
-
-  card: {
-    backgroundColor: colors.card,
-    borderRadius: 14,
-    padding: 15,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-
-  image: {
-    width: 85,
-    height: 100,
-    borderRadius: 10,
-    backgroundColor: '#E2E8F0',
-    marginRight: 14,
-  },
-
-  imagePlaceholder: {
-    width: 85,
-    height: 100,
-    backgroundColor: colors.primaryLight,
-    borderRadius: 10,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 14,
-  },
-
-  placeholderText: {
-    fontSize: 12,
-    color: colors.accent,
-  },
-
-  info: {
-    flex: 1,
-  },
-
-  name: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: colors.text,
-    marginBottom: 6,
-  },
-
-  category: {
-    fontSize: 13,
-    color: colors.accent,
-    marginBottom: 8,
-  },
-
-  description: {
-    fontSize: 12,
-    color: colors.textSecondary,
-    marginBottom: 6,
-  },
-
-  price: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: colors.text,
-  },
-
-  divider: {
-    height: 1,
-    backgroundColor: colors.border,
-    marginVertical: 15,
-  },
-
-  footer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-
-  stockBadge: {
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    borderRadius: 8,
-  },
-
-  normalStockBadge: {
-    backgroundColor: colors.primaryLight,
-  },
-
-  lowStockBadge: {
-    backgroundColor: colors.warningBackground,
-  },
-
-  stock: {
-    fontSize: 12,
-    fontWeight: 'bold',
-  },
-
-  normalStock: {
-    color: colors.accent,
-  },
-
-  lowStock: {
-    color: colors.warning,
-  },
-
-  warning: {
-    fontSize: 12,
-    color: colors.warning,
-    marginTop: 10,
-  },
-
-  detail: {
-    color: colors.accent,
-    fontWeight: 'bold',
-    fontSize: 13,
   },
 
   emptyCard: {
