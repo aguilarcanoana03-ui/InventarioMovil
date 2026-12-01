@@ -16,14 +16,11 @@ import {
 
 import colors from '../theme/colors';
 
-// Categorías en español
+// NUEVO: importar servicio y constantes
 
-const nombresCategorias = {
-  laptops: 'Notebooks',
-  smartphones: 'Celulares',
-  tablets: 'Tablets',
-  'mobile-accessories': 'Accesorios',
-};
+import { getProductDetail } from '../services/productService';
+
+import { NOMBRES_CATEGORIAS } from '../constants/api';
 
 export default function CatalogDetailScreen({ route }) {
 
@@ -31,13 +28,13 @@ export default function CatalogDetailScreen({ route }) {
 
   const { id } = route.params;
 
-  // 2. Estados de la consulta
+  // 2. Estados
 
   const [producto, setProducto] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // 3. Consultar la API
+  // 3. Obtener detalle mediante el servicio
 
   const cargarDetalle = useCallback(async () => {
 
@@ -46,17 +43,9 @@ export default function CatalogDetailScreen({ route }) {
 
     try {
 
-      const response = await fetch(
-        `https://dummyjson.com/products/${id}`
-      );
+      const datos = await getProductDetail(id);
 
-      if (!response.ok) {
-        throw new Error(`Error HTTP ${response.status}`);
-      }
-
-      const json = await response.json();
-
-      setProducto(json);
+      setProducto(datos);
 
     } catch (e) {
 
@@ -151,7 +140,7 @@ export default function CatalogDetailScreen({ route }) {
       {/* Categoría y nombre */}
 
       <Text style={styles.category}>
-        {nombresCategorias[producto.category]
+        {NOMBRES_CATEGORIAS[producto.category]
           || producto.category}
       </Text>
 
