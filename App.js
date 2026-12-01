@@ -14,7 +14,8 @@ import AddProductScreen from './screens/AddProductScreen';
 import ProductsScreen from './screens/ProductsScreen';
 import ProductDetailScreen from './screens/ProductDetailScreen';
 import MovementsScreen from './screens/MovementsScreen';
-
+import CatalogScreen from './screens/CatalogScreen';
+import CatalogDetailScreen from './screens/CatalogDetailScreen';
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
 
@@ -60,7 +61,28 @@ function ProductStack({
 }
 
 // 2. Componente principal
+// Navegación Stack del catálogo externo
 
+function CatalogStack() {
+
+  return (
+    <Stack.Navigator>
+
+      <Stack.Screen
+        name="CatalogList"
+        component={CatalogScreen}
+        options={{ title: 'Catálogo externo' }}
+      />
+
+      <Stack.Screen
+        name="CatalogDetail"
+        component={CatalogDetailScreen}
+        options={{ title: 'Detalle del catálogo' }}
+      />
+
+    </Stack.Navigator>
+  );
+}
 export default function App() {
 
   // Estado compartido del inventario
@@ -186,7 +208,6 @@ export default function App() {
       };
     });
   }
-
   // 6. Navegación principal
 
   return (
@@ -239,6 +260,14 @@ export default function App() {
             />
           )}
         </Tab.Screen>
+
+        {/* Nueva pestaña del catálogo */}
+
+        <Tab.Screen
+          name="Catálogo"
+          component={CatalogStack}
+          options={{ headerShown: false }}
+        />
 
       </Tab.Navigator>
 
