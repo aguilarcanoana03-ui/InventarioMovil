@@ -1,4 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+import {
+  View,
+  Text,
+  ActivityIndicator,
+  Alert,
+} from 'react-native';
 
 import { NavigationContainer }
   from '@react-navigation/native';
@@ -9,6 +18,8 @@ import { createBottomTabNavigator }
 import { createNativeStackNavigator }
   from '@react-navigation/native-stack';
 
+// Importar las pantallas
+
 import HomeScreen from './screens/HomeScreen';
 import AddProductScreen from './screens/AddProductScreen';
 import ProductsScreen from './screens/ProductsScreen';
@@ -16,8 +27,10 @@ import ProductDetailScreen from './screens/ProductDetailScreen';
 import MovementsScreen from './screens/MovementsScreen';
 import CatalogScreen from './screens/CatalogScreen';
 import CatalogDetailScreen from './screens/CatalogDetailScreen';
+
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
+
 
 // 1. Navegación Stack de productos
 
@@ -60,8 +73,8 @@ function ProductStack({
   );
 }
 
-// 2. Componente principal
-// Navegación Stack del catálogo externo
+
+// 2. Navegación Stack del catálogo externo
 
 function CatalogStack() {
 
@@ -83,6 +96,10 @@ function CatalogStack() {
     </Stack.Navigator>
   );
 }
+
+
+// 3. Componente principal
+
 export default function App() {
 
   // Estado compartido del inventario
@@ -92,9 +109,101 @@ export default function App() {
     movimientos: [],
   });
 
+  // NUEVO: estados para controlar el almacenamiento
+
+  const [datosCargados, setDatosCargados] = useState(false);
+  const [errorCarga, setErrorCarga] = useState('');
+
   const { productos, movimientos } = inventario;
 
-  // 3. Agregar productos
+
+  // 4. NUEVO: recuperar los datos guardados
+
+  useEffect(() => {
+
+    async function cargarInventario() {
+
+      try {
+
+        const datos = await AsyncStorage.getItem(
+          '@inventario'
+        );
+
+        if (datos !== null) {
+
+          const datosGuardados = JSON.parse(datos);
+
+          // Comprobar que los datos sean válidos
+
+          if (
+            !datosGuardados ||
+            !Array.isArray(datosGuardados.productos) ||
+            !Array.isArray(datosGuardados.movimientos)
+          ) {
+            throw new Error('Inventario inválido');
+          }
+
+          setInventario(datosGuardados);
+
+        }
+
+        setDatosCargados(true);
+
+      } catch (error) {
+
+        console.log('Error al cargar:', error);
+
+        setErrorCarga(
+          'No se pudo recuperar el inventario. Reiniciá la aplicación.'
+        );
+
+      }
+
+    }
+
+    cargarInventario();
+
+  }, []);
+
+
+  // 5. NUEVO: guardar los datos automáticamente
+
+  useEffect(() => {
+
+    // Evitar sobrescribir los datos antes de cargarlos
+
+    if (!datosCargados) {
+      return;
+    }
+
+    async function guardarInventario() {
+
+      try {
+
+        await AsyncStorage.setItem(
+          '@inventario',
+          JSON.stringify(inventario)
+        );
+
+      } catch (error) {
+
+        console.log('Error al guardar:', error);
+
+        Alert.alert(
+          'Error',
+          'No se pudo guardar el inventario.'
+        );
+
+      }
+
+    }
+
+    guardarInventario();
+
+  }, [inventario, datosCargados]);
+
+
+  // 6. Agregar productos
 
   function agregarProducto(nuevoProducto) {
 
@@ -109,6 +218,7 @@ export default function App() {
     };
 
     setInventario(anterior => ({
+
       productos: [
         ...anterior.productos,
         nuevoProducto
@@ -117,23 +227,28 @@ export default function App() {
       movimientos: nuevoProducto.stock > 0
         ? [movimientoInicial, ...anterior.movimientos]
         : anterior.movimientos,
+
     }));
   }
 
-  // 4. Eliminar productos
+
+  // 7. Eliminar productos
 
   function eliminarProducto(id) {
 
     setInventario(anterior => ({
+
       ...anterior,
 
       productos: anterior.productos.filter(
         p => p.id !== id
       ),
+
     }));
   }
 
-  // 5. Registrar entradas y salidas
+
+  // 8. Registrar entradas y salidas
 
   function registrarMovimiento(id, tipo, cantidad) {
 
@@ -167,9 +282,13 @@ export default function App() {
       let nuevoStock;
 
       if (tipo === 'entrada') {
+
         nuevoStock = producto.stock + cantidad;
+
       } else {
+
         nuevoStock = producto.stock - cantidad;
+
       }
 
       // Evitar existencias negativas
@@ -206,9 +325,56 @@ export default function App() {
         ],
 
       };
+
     });
   }
-  // 6. Navegación principal
+
+
+  // 9. NUEVO: pantalla de carga del inventario
+
+  if (!datosCargados) {
+
+    return (
+      <View style={{
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        padding: 20,
+        backgroundColor: '#f5f5f5',
+      }}>
+
+        {errorCarga ? (
+
+          <Text style={{
+            color: 'red',
+            textAlign: 'center',
+          }}>
+            {errorCarga}
+          </Text>
+
+        ) : (
+
+          <>
+
+            <ActivityIndicator
+              size="large"
+              color="#174C46"
+            />
+
+            <Text style={{ marginTop: 15 }}>
+              Cargando inventario...
+            </Text>
+
+          </>
+
+        )}
+
+      </View>
+    );
+  }
+
+
+  // 10. Navegación principal
 
   return (
     <NavigationContainer>
@@ -221,15 +387,19 @@ export default function App() {
       >
 
         <Tab.Screen name="Inicio">
+
           {(props) => (
             <HomeScreen
               {...props}
               productos={productos}
             />
           )}
+
         </Tab.Screen>
 
+
         <Tab.Screen name="Registrar">
+
           {(props) => (
             <AddProductScreen
               {...props}
@@ -237,12 +407,15 @@ export default function App() {
               onAdd={agregarProducto}
             />
           )}
+
         </Tab.Screen>
+
 
         <Tab.Screen
           name="Productos"
           options={{ headerShown: false }}
         >
+
           {() => (
             <ProductStack
               productos={productos}
@@ -250,18 +423,21 @@ export default function App() {
               onMove={registrarMovimiento}
             />
           )}
+
         </Tab.Screen>
 
+
         <Tab.Screen name="Historial">
+
           {(props) => (
             <MovementsScreen
               {...props}
               movimientos={movimientos}
             />
           )}
+
         </Tab.Screen>
 
-        {/* Nueva pestaña del catálogo */}
 
         <Tab.Screen
           name="Catálogo"
