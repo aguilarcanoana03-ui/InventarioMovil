@@ -10,13 +10,15 @@ import {
   StyleSheet,
 } from 'react-native';
 
+import colors from '../theme/colors';
+
 const ProductsScreen = ({ navigation, productos }) => {
 
-  // 1. NUEVO: estado del buscador
+  // 1. Estado del buscador
 
   const [busqueda, setBusqueda] = useState('');
 
-  // 2. NUEVO: filtrar productos
+  // 2. Filtrar productos
 
   const textoBusqueda = busqueda.trim().toLowerCase();
 
@@ -36,7 +38,11 @@ const ProductsScreen = ({ navigation, productos }) => {
     <View style={styles.container}>
 
       <Text style={styles.title}>
-        Productos registrados ({productos.length})
+        Mis productos
+      </Text>
+
+      <Text style={styles.subtitle}>
+        Administrá los productos de tu inventario
       </Text>
 
       {/* Buscador */}
@@ -44,13 +50,25 @@ const ProductsScreen = ({ navigation, productos }) => {
       <TextInput
         style={styles.searchInput}
         placeholder="Buscar nombre, categoría o código..."
+        placeholderTextColor={colors.textSecondary}
+        selectionColor={colors.accent}
         value={busqueda}
         onChangeText={setBusqueda}
       />
 
-      <Text style={styles.results}>
-        Resultados: {productosFiltrados.length}
-      </Text>
+      {/* Cantidad de productos */}
+
+      <View style={styles.summary}>
+
+        <Text style={styles.results}>
+          Resultados: {productosFiltrados.length}
+        </Text>
+
+        <Text style={styles.total}>
+          Total: {productos.length}
+        </Text>
+
+      </View>
 
       {/* Lista de productos */}
 
@@ -62,15 +80,21 @@ const ProductsScreen = ({ navigation, productos }) => {
 
         keyboardShouldPersistTaps="handled"
 
+        showsVerticalScrollIndicator={false}
+
         ListEmptyComponent={
 
-          <Text style={styles.empty}>
+          <View style={styles.emptyCard}>
 
-            {productos.length === 0
-              ? 'No hay productos registrados.'
-              : 'No se encontraron productos.'}
+            <Text style={styles.empty}>
 
-          </Text>
+              {productos.length === 0
+                ? 'No hay productos registrados.'
+                : 'No se encontraron productos.'}
+
+            </Text>
+
+          </View>
 
         }
 
@@ -90,7 +114,7 @@ const ProductsScreen = ({ navigation, productos }) => {
 
             <View style={styles.row}>
 
-              {/* Fotografía del producto */}
+              {/* Fotografía */}
 
               {item.imagen ? (
 
@@ -128,9 +152,27 @@ const ProductsScreen = ({ navigation, productos }) => {
                   Código: {item.codigoBarras}
                 </Text>
 
-                <Text style={styles.description}>
-                  Precio: {item.precio.toLocaleString('es-PY')} Gs.
+                <Text style={styles.price}>
+                  {item.precio.toLocaleString('es-PY')} Gs.
                 </Text>
+
+              </View>
+
+            </View>
+
+            <View style={styles.divider} />
+
+            {/* Estado de las existencias */}
+
+            <View style={styles.footer}>
+
+              <View style={[
+                styles.stockBadge,
+
+                item.stock <= item.stockMinimo
+                  ? styles.lowStockBadge
+                  : styles.normalStockBadge
+              ]}>
 
                 <Text style={[
                   styles.stock,
@@ -138,28 +180,27 @@ const ProductsScreen = ({ navigation, productos }) => {
                   item.stock <= item.stockMinimo
                     ? styles.lowStock
                     : styles.normalStock
-
                 ]}>
 
                   Stock: {item.stock} unidades
 
                 </Text>
 
-                {item.stock <= item.stockMinimo && (
-
-                  <Text style={styles.warning}>
-                    Stock bajo
-                  </Text>
-
-                )}
-
               </View>
+
+              <Text style={styles.detail}>
+                Ver detalles ›
+              </Text>
 
             </View>
 
-            <Text style={styles.detail}>
-              Ver detalles ›
-            </Text>
+            {item.stock <= item.stockMinimo && (
+
+              <Text style={styles.warning}>
+                Stock bajo · Reposición necesaria
+              </Text>
+
+            )}
 
           </Pressable>
 
@@ -177,40 +218,58 @@ const styles = StyleSheet.create({
 
   container: {
     flex: 1,
-    padding: 20,
-    backgroundColor: '#f5f5f5',
+    padding: 18,
+    backgroundColor: colors.background,
   },
 
   title: {
-    fontSize: 23,
+    fontSize: 28,
     fontWeight: 'bold',
-    color: '#174C46',
-    marginBottom: 15,
+    color: colors.text,
+    marginBottom: 8,
+  },
+
+  subtitle: {
+    fontSize: 14,
+    color: colors.textSecondary,
+    marginBottom: 20,
   },
 
   searchInput: {
-    backgroundColor: '#ffffff',
+    backgroundColor: colors.input,
     borderWidth: 1,
-    borderColor: '#cccccc',
-    borderRadius: 8,
-    padding: 12,
-    fontSize: 15,
-    marginBottom: 10,
+    borderColor: colors.border,
+    borderRadius: 12,
+    padding: 14,
+    fontSize: 14,
+    color: colors.text,
+    marginBottom: 15,
+  },
+
+  summary: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 18,
   },
 
   results: {
     fontSize: 13,
-    color: '#777777',
-    marginBottom: 15,
+    color: colors.textSecondary,
+  },
+
+  total: {
+    fontSize: 13,
+    color: colors.accent,
+    fontWeight: 'bold',
   },
 
   card: {
-    backgroundColor: '#ffffff',
-    borderRadius: 10,
+    backgroundColor: colors.card,
+    borderRadius: 14,
     padding: 15,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#dddddd',
+    borderColor: colors.border,
   },
 
   row: {
@@ -221,24 +280,24 @@ const styles = StyleSheet.create({
   image: {
     width: 85,
     height: 100,
-    borderRadius: 8,
-    backgroundColor: '#f5f5f5',
-    marginRight: 12,
+    borderRadius: 10,
+    backgroundColor: '#E2E8F0',
+    marginRight: 14,
   },
 
   imagePlaceholder: {
     width: 85,
     height: 100,
-    backgroundColor: '#E5F0ED',
-    borderRadius: 8,
+    backgroundColor: colors.primaryLight,
+    borderRadius: 10,
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 12,
+    marginRight: 14,
   },
 
   placeholderText: {
     fontSize: 12,
-    color: '#174C46',
+    color: colors.accent,
   },
 
   info: {
@@ -246,56 +305,95 @@ const styles = StyleSheet.create({
   },
 
   name: {
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: 'bold',
-    color: '#174C46',
-    marginBottom: 4,
+    color: colors.text,
+    marginBottom: 6,
   },
 
   category: {
     fontSize: 13,
-    color: '#777777',
+    color: colors.accent,
     marginBottom: 8,
   },
 
   description: {
-    fontSize: 13,
-    color: '#333333',
-    marginBottom: 4,
+    fontSize: 12,
+    color: colors.textSecondary,
+    marginBottom: 6,
+  },
+
+  price: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: colors.text,
+  },
+
+  divider: {
+    height: 1,
+    backgroundColor: colors.border,
+    marginVertical: 15,
+  },
+
+  footer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+
+  stockBadge: {
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: 8,
+  },
+
+  normalStockBadge: {
+    backgroundColor: colors.primaryLight,
+  },
+
+  lowStockBadge: {
+    backgroundColor: colors.warningBackground,
   },
 
   stock: {
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: 'bold',
-    marginTop: 5,
   },
 
   normalStock: {
-    color: '#174C46',
+    color: colors.accent,
   },
 
   lowStock: {
-    color: '#B45309',
+    color: colors.warning,
   },
 
   warning: {
     fontSize: 12,
-    fontWeight: 'bold',
-    color: '#B45309',
-    marginTop: 4,
+    color: colors.warning,
+    marginTop: 10,
   },
 
   detail: {
-    color: '#174C46',
+    color: colors.accent,
     fontWeight: 'bold',
-    textAlign: 'right',
-    marginTop: 12,
+    fontSize: 13,
+  },
+
+  emptyCard: {
+    backgroundColor: colors.card,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 25,
+    marginTop: 10,
   },
 
   empty: {
     textAlign: 'center',
-    color: '#777777',
-    marginTop: 30,
+    color: colors.textSecondary,
   },
 
 });

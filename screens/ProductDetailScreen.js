@@ -12,6 +12,8 @@ import {
   Image,
 } from 'react-native';
 
+import colors from '../theme/colors';
+
 const ProductDetailScreen = ({
   route,
   navigation,
@@ -33,11 +35,17 @@ const ProductDetailScreen = ({
   );
 
   if (!producto) {
+
     return (
       <View style={styles.container}>
-        <Text>Producto no encontrado.</Text>
+
+        <Text style={styles.subtitle}>
+          Producto no encontrado.
+        </Text>
+
       </View>
     );
+
   }
 
   // 3. Comprobar stock bajo
@@ -50,6 +58,8 @@ const ProductDetailScreen = ({
   function manejarMovimiento(tipo) {
 
     const cantidadNumero = Number(cantidad);
+
+    // Validar cantidad
 
     if (
       !cantidad.trim() ||
@@ -64,6 +74,8 @@ const ProductDetailScreen = ({
 
       return;
     }
+
+    // Evitar existencias negativas
 
     if (
       tipo === 'salida' &&
@@ -85,7 +97,7 @@ const ProductDetailScreen = ({
     Keyboard.dismiss();
   }
 
-  // 5. NUEVO: abrir pantalla de edición
+  // 5. Abrir pantalla de edición
 
   function editarProducto() {
 
@@ -125,6 +137,7 @@ const ProductDetailScreen = ({
     <ScrollView
       contentContainerStyle={styles.container}
       keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
     >
 
       {/* Fotografía del producto */}
@@ -145,18 +158,28 @@ const ProductDetailScreen = ({
             Sin fotografía
           </Text>
 
+          <Text style={styles.subtitle}>
+            Este producto no tiene una imagen
+          </Text>
+
         </View>
 
       )}
 
-      {/* Información del producto */}
+      {/* Nombre y categoría */}
+
+      <Text style={styles.category}>
+        {producto.categoria}
+      </Text>
 
       <Text style={styles.title}>
         {producto.nombre}
       </Text>
 
-      <Text style={styles.category}>
-        {producto.categoria}
+      {/* Información del producto */}
+
+      <Text style={styles.sectionTitle}>
+        Información general
       </Text>
 
       <View style={styles.card}>
@@ -169,13 +192,17 @@ const ProductDetailScreen = ({
           {producto.codigoBarras}
         </Text>
 
+        <View style={styles.divider} />
+
         <Text style={styles.label}>
           Precio unitario
         </Text>
 
-        <Text style={styles.value}>
+        <Text style={styles.price}>
           {producto.precio.toLocaleString('es-PY')} Gs.
         </Text>
+
+        <View style={styles.divider} />
 
         <Text style={styles.label}>
           Stock mínimo
@@ -194,21 +221,27 @@ const ProductDetailScreen = ({
         stockBajo && styles.lowStockCard
       ]}>
 
-        <Text style={styles.stockLabel}>
-          Existencias actuales
+        <Text style={[
+          styles.stockLabel,
+          stockBajo && styles.warning
+        ]}>
+          EXISTENCIAS ACTUALES
         </Text>
 
-        <Text style={styles.stockNumber}>
+        <Text style={[
+          styles.stockNumber,
+          stockBajo && styles.warning
+        ]}>
           {producto.stock}
         </Text>
 
-        <Text style={styles.stockLabel}>
+        <Text style={styles.subtitle}>
           Unidades disponibles
         </Text>
 
         {stockBajo && (
 
-          <Text style={styles.warning}>
+          <Text style={styles.stockWarning}>
             ¡Alerta de stock bajo!
           </Text>
 
@@ -218,45 +251,64 @@ const ProductDetailScreen = ({
 
       {/* Registrar movimiento */}
 
-      <Text style={styles.subtitle}>
+      <Text style={styles.sectionTitle}>
         Registrar movimiento
       </Text>
 
-      <TextInput
-        style={styles.input}
-        placeholder="Ingresar cantidad"
-        value={cantidad}
-        onChangeText={setCantidad}
-        keyboardType="numeric"
-      />
+      <View style={styles.card}>
 
-      <View style={styles.buttonRow}>
+        <Text style={styles.label}>
+          Cantidad de unidades
+        </Text>
 
-        <Pressable
-          style={styles.entryButton}
-          onPress={() => manejarMovimiento('entrada')}
-        >
+        <TextInput
+          style={styles.input}
+          placeholder="Ingresar cantidad"
+          placeholderTextColor={colors.textSecondary}
+          selectionColor={colors.accent}
+          value={cantidad}
+          onChangeText={setCantidad}
+          keyboardType="numeric"
+        />
 
-          <Text style={styles.buttonText}>
-            + Entrada
-          </Text>
+        <View style={styles.buttonRow}>
 
-        </Pressable>
+          <Pressable
+            style={styles.entryButton}
+            onPress={() => manejarMovimiento('entrada')}
+          >
 
-        <Pressable
-          style={styles.exitButton}
-          onPress={() => manejarMovimiento('salida')}
-        >
+            <Text style={styles.entryText}>
+              + Entrada
+            </Text>
 
-          <Text style={styles.buttonText}>
-            - Salida
-          </Text>
+          </Pressable>
 
-        </Pressable>
+          <Pressable
+            style={styles.exitButton}
+            onPress={() => manejarMovimiento('salida')}
+          >
+
+            <Text style={styles.exitText}>
+              - Salida
+            </Text>
+
+          </Pressable>
+
+        </View>
+
+        <Text style={styles.helpText}>
+          Los movimientos se registran automáticamente
+          en el historial del inventario.
+        </Text>
 
       </View>
 
-      {/* NUEVO: botón para editar producto */}
+      {/* Administración del producto */}
+
+      <Text style={styles.sectionTitle}>
+        Administrar producto
+      </Text>
 
       <Pressable
         style={styles.editButton}
@@ -269,14 +321,12 @@ const ProductDetailScreen = ({
 
       </Pressable>
 
-      {/* Eliminar producto */}
-
       <Pressable
         style={styles.deleteButton}
         onPress={eliminarProducto}
       >
 
-        <Text style={styles.buttonText}>
+        <Text style={styles.deleteText}>
           Eliminar producto
         </Text>
 
@@ -286,158 +336,223 @@ const ProductDetailScreen = ({
   );
 };
 
-// 8. Estilos
+// 8. Estilos del diseño oscuro
 
 const styles = StyleSheet.create({
 
   container: {
     flexGrow: 1,
-    padding: 20,
-    backgroundColor: '#f5f5f5',
+    padding: 18,
+    backgroundColor: colors.background,
   },
 
   image: {
     width: '100%',
-    height: 220,
-    backgroundColor: '#ffffff',
-    borderRadius: 12,
+    height: 230,
+    backgroundColor: '#E2E8F0',
+    borderRadius: 14,
     marginBottom: 20,
   },
 
   imagePlaceholder: {
-    height: 120,
-    backgroundColor: '#E5F0ED',
-    borderRadius: 12,
+    height: 150,
+    backgroundColor: colors.primaryLight,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    borderRadius: 14,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 20,
+    padding: 15,
   },
 
   placeholderText: {
-    color: '#174C46',
-    fontSize: 16,
+    color: colors.accent,
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 8,
   },
 
   title: {
-    fontSize: 26,
+    fontSize: 28,
     fontWeight: 'bold',
-    color: '#174C46',
+    color: colors.text,
+    marginBottom: 25,
   },
 
   category: {
-    fontSize: 16,
-    color: '#777777',
-    marginBottom: 20,
+    fontSize: 14,
+    color: colors.accent,
+    fontWeight: 'bold',
+    marginBottom: 8,
+  },
+
+  subtitle: {
+    fontSize: 13,
+    color: colors.textSecondary,
+  },
+
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: colors.text,
+    marginBottom: 12,
   },
 
   card: {
-    backgroundColor: '#ffffff',
-    borderRadius: 10,
-    padding: 20,
-    marginBottom: 15,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 14,
+    padding: 18,
+    marginBottom: 24,
   },
 
   label: {
     fontSize: 14,
-    color: '#777777',
-    marginBottom: 5,
+    color: colors.textSecondary,
+    marginBottom: 6,
   },
 
   value: {
-    fontSize: 18,
+    fontSize: 17,
     fontWeight: 'bold',
-    marginBottom: 15,
+    color: colors.text,
+  },
+
+  price: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: colors.accent,
+  },
+
+  divider: {
+    height: 1,
+    backgroundColor: colors.border,
+    marginVertical: 15,
   },
 
   stockCard: {
-    backgroundColor: '#174C46',
-    padding: 20,
-    borderRadius: 10,
+    backgroundColor: colors.primaryLight,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    padding: 22,
+    borderRadius: 14,
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: 25,
   },
 
   lowStockCard: {
-    backgroundColor: '#B45309',
+    backgroundColor: colors.warningBackground,
+    borderColor: colors.warning,
   },
 
   stockLabel: {
-    color: '#ffffff',
-    fontSize: 16,
+    color: colors.accent,
+    fontSize: 13,
+    fontWeight: 'bold',
+    letterSpacing: 1,
   },
 
   stockNumber: {
-    color: '#ffffff',
-    fontSize: 45,
+    color: colors.text,
+    fontSize: 48,
     fontWeight: 'bold',
     marginVertical: 10,
   },
 
   warning: {
-    color: '#ffffff',
-    fontWeight: 'bold',
-    fontSize: 16,
-    marginTop: 10,
+    color: colors.warning,
   },
 
-  subtitle: {
-    fontSize: 18,
+  stockWarning: {
+    color: colors.warning,
     fontWeight: 'bold',
-    color: '#333333',
-    marginBottom: 10,
+    fontSize: 15,
+    marginTop: 15,
   },
 
   input: {
-    backgroundColor: '#ffffff',
+    backgroundColor: colors.input,
     borderWidth: 1,
-    borderColor: '#cccccc',
-    borderRadius: 8,
-    padding: 12,
+    borderColor: colors.border,
+    borderRadius: 10,
+    padding: 14,
     marginBottom: 15,
     fontSize: 16,
+    color: colors.text,
   },
 
   buttonRow: {
     flexDirection: 'row',
     gap: 10,
-    marginBottom: 20,
+    marginBottom: 15,
   },
 
   entryButton: {
     flex: 1,
-    backgroundColor: '#174C46',
+    backgroundColor: '#064E3B',
+    borderWidth: 1,
+    borderColor: colors.success,
     padding: 15,
-    borderRadius: 8,
+    borderRadius: 10,
     alignItems: 'center',
+  },
+
+  entryText: {
+    color: colors.success,
+    fontSize: 15,
+    fontWeight: 'bold',
   },
 
   exitButton: {
     flex: 1,
-    backgroundColor: '#B45309',
+    backgroundColor: colors.warningBackground,
+    borderWidth: 1,
+    borderColor: colors.warning,
     padding: 15,
-    borderRadius: 8,
+    borderRadius: 10,
     alignItems: 'center',
   },
 
-  // NUEVO: estilo del botón de edición
+  exitText: {
+    color: colors.warning,
+    fontSize: 15,
+    fontWeight: 'bold',
+  },
+
+  helpText: {
+    fontSize: 12,
+    color: colors.textSecondary,
+    lineHeight: 18,
+  },
 
   editButton: {
-    backgroundColor: '#2563A6',
-    padding: 15,
-    borderRadius: 8,
+    backgroundColor: colors.primary,
+    padding: 16,
+    borderRadius: 12,
     alignItems: 'center',
     marginBottom: 12,
   },
 
   deleteButton: {
-    backgroundColor: '#C0392B',
-    padding: 15,
-    borderRadius: 8,
+    backgroundColor: colors.dangerBackground,
+    borderWidth: 1,
+    borderColor: colors.danger,
+    padding: 16,
+    borderRadius: 12,
     alignItems: 'center',
+    marginBottom: 20,
   },
 
   buttonText: {
-    color: '#ffffff',
+    color: colors.white,
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+
+  deleteText: {
+    color: colors.danger,
     fontSize: 16,
     fontWeight: 'bold',
   },

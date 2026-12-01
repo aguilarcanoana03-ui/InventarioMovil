@@ -3,172 +3,361 @@ import React from 'react';
 import {
   View,
   Text,
-  ScrollView,
+  FlatList,
   StyleSheet,
 } from 'react-native';
 
+import colors from '../theme/colors';
+
 const MovementsScreen = ({ movimientos }) => {
 
+  // 1. Calcular las estadísticas de movimientos
+
+  const totalEntradas = movimientos.filter(
+    m => m.tipo === 'entrada'
+  ).length;
+
+  const totalSalidas = movimientos.filter(
+    m => m.tipo === 'salida'
+  ).length;
+
+  // 2. Interfaz
+
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <View style={styles.container}>
 
       <Text style={styles.title}>
         Historial de movimientos
       </Text>
 
       <Text style={styles.subtitle}>
-        Entradas y salidas de productos
+        Control de entradas y salidas
       </Text>
 
-      {/* Cantidad de movimientos registrados */}
+      {/* Resumen de movimientos */}
 
-      <Text style={styles.total}>
-        Total de movimientos: {movimientos.length}
-      </Text>
+      <View style={styles.summaryCard}>
 
-      {/* Mensaje si el historial está vacío */}
+        <Text style={styles.summaryLabel}>
+          TOTAL DE MOVIMIENTOS
+        </Text>
 
-      {movimientos.length === 0 && (
-        <View style={styles.card}>
-          <Text style={styles.empty}>
-            No hay movimientos registrados.
+        <Text style={styles.summaryNumber}>
+          {movimientos.length}
+        </Text>
+
+        <Text style={styles.description}>
+          Operaciones registradas
+        </Text>
+
+      </View>
+
+      {/* Estadísticas de entradas y salidas */}
+
+      <View style={styles.row}>
+
+        <View style={styles.entryCard}>
+
+          <Text style={styles.entryText}>
+            Entradas
           </Text>
+
+          <Text style={styles.entryNumber}>
+            {totalEntradas}
+          </Text>
+
         </View>
-      )}
 
-      {/* Recorremos el arreglo de movimientos */}
+        <View style={styles.exitCard}>
 
-      {movimientos.map(m => (
+          <Text style={styles.exitText}>
+            Salidas
+          </Text>
 
-        <View key={m.id} style={styles.card}>
+          <Text style={styles.exitNumber}>
+            {totalSalidas}
+          </Text>
 
-          <View style={styles.row}>
+        </View>
 
-            <Text style={styles.productName}>
-              {m.nombreProducto}
-            </Text>
+      </View>
 
-            <Text style={[
-              styles.quantity,
-              m.tipo === 'entrada'
-                ? styles.entry
-                : styles.exit
-            ]}>
-              {m.tipo === 'entrada' ? '+' : '-'}
-              {m.cantidad}
+      <Text style={styles.sectionTitle}>
+        Movimientos registrados
+      </Text>
+
+      {/* Lista de movimientos */}
+
+      <FlatList
+
+        data={movimientos}
+
+        keyExtractor={item => item.id}
+
+        showsVerticalScrollIndicator={false}
+
+        ListEmptyComponent={
+
+          <View style={styles.emptyCard}>
+
+            <Text style={styles.empty}>
+              No hay movimientos registrados.
             </Text>
 
           </View>
 
-          <Text style={[
-            styles.type,
-            m.tipo === 'entrada'
-              ? styles.entry
-              : styles.exit
+        }
+
+        renderItem={({ item }) => (
+
+          <View style={[
+            styles.card,
+
+            item.tipo === 'entrada'
+              ? styles.entryBorder
+              : styles.exitBorder
           ]}>
-            {m.tipo === 'entrada' ? 'Entrada' : 'Salida'}
-          </Text>
 
-          <Text style={styles.reason}>
-            Motivo: {m.motivo}
-          </Text>
+            {/* Nombre y cantidad */}
 
-          <Text style={styles.date}>
-            {new Date(m.fecha).toLocaleString()}
-          </Text>
+            <View style={styles.cardRow}>
 
-        </View>
+              <View style={styles.info}>
 
-      ))}
+                <Text style={styles.productName}>
+                  {item.nombreProducto}
+                </Text>
 
-    </ScrollView>
+                <Text style={[
+                  styles.type,
+
+                  item.tipo === 'entrada'
+                    ? styles.entryText
+                    : styles.exitText
+                ]}>
+
+                  {item.tipo === 'entrada'
+                    ? 'Entrada'
+                    : 'Salida'}
+
+                </Text>
+
+              </View>
+
+              <Text style={[
+                styles.quantity,
+
+                item.tipo === 'entrada'
+                  ? styles.entryText
+                  : styles.exitText
+              ]}>
+
+                {item.tipo === 'entrada' ? '+' : '-'}
+                {item.cantidad}
+
+              </Text>
+
+            </View>
+
+            <View style={styles.divider} />
+
+            {/* Información del movimiento */}
+
+            <Text style={styles.reason}>
+              Motivo: {item.motivo}
+            </Text>
+
+            <Text style={styles.date}>
+              {new Date(item.fecha).toLocaleString('es-PY')}
+            </Text>
+
+          </View>
+
+        )}
+
+      />
+
+    </View>
   );
 };
 
-// Estilos de la pantalla
+// 3. Estilos del diseño oscuro
 
 const styles = StyleSheet.create({
 
   container: {
-    flexGrow: 1,
-    padding: 20,
-    backgroundColor: '#f5f5f5',
+    flex: 1,
+    padding: 18,
+    backgroundColor: colors.background,
   },
 
   title: {
-    fontSize: 24,
+    fontSize: 28,
     fontWeight: 'bold',
-    color: '#174C46',
+    color: colors.text,
   },
 
   subtitle: {
-    fontSize: 16,
-    color: '#555555',
-    marginTop: 10,
-    marginBottom: 20,
+    fontSize: 14,
+    color: colors.textSecondary,
+    marginTop: 8,
+    marginBottom: 22,
   },
 
-  total: {
-    fontSize: 15,
+  summaryCard: {
+    backgroundColor: colors.primaryLight,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    borderRadius: 14,
+    padding: 20,
+    marginBottom: 15,
+  },
+
+  summaryLabel: {
+    fontSize: 13,
     fontWeight: 'bold',
+    color: colors.accent,
+    letterSpacing: 1,
+  },
+
+  summaryNumber: {
+    fontSize: 36,
+    fontWeight: 'bold',
+    color: colors.text,
+    marginVertical: 8,
+  },
+
+  description: {
+    color: colors.textSecondary,
+    fontSize: 12,
+  },
+
+  row: {
+    flexDirection: 'row',
+    gap: 12,
+    marginBottom: 25,
+  },
+
+  entryCard: {
+    flex: 1,
+    backgroundColor: '#064E3B',
+    borderWidth: 1,
+    borderColor: colors.success,
+    borderRadius: 12,
+    padding: 15,
+  },
+
+  exitCard: {
+    flex: 1,
+    backgroundColor: colors.dangerBackground,
+    borderWidth: 1,
+    borderColor: colors.danger,
+    borderRadius: 12,
+    padding: 15,
+  },
+
+  entryText: {
+    color: colors.success,
+  },
+
+  exitText: {
+    color: colors.danger,
+  },
+
+  entryNumber: {
+    fontSize: 30,
+    fontWeight: 'bold',
+    color: colors.success,
+    marginTop: 8,
+  },
+
+  exitNumber: {
+    fontSize: 30,
+    fontWeight: 'bold',
+    color: colors.danger,
+    marginTop: 8,
+  },
+
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: colors.text,
     marginBottom: 15,
   },
 
   card: {
-    backgroundColor: '#ffffff',
-    padding: 15,
-    borderRadius: 10,
-    marginBottom: 12,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: '#dddddd',
+    borderColor: colors.border,
+    borderLeftWidth: 4,
+    padding: 16,
+    borderRadius: 12,
+    marginBottom: 12,
   },
 
-  row: {
+  entryBorder: {
+    borderLeftColor: colors.success,
+  },
+
+  exitBorder: {
+    borderLeftColor: colors.danger,
+  },
+
+  cardRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
 
-  productName: {
+  info: {
     flex: 1,
-    fontSize: 18,
+  },
+
+  productName: {
+    fontSize: 17,
     fontWeight: 'bold',
-    color: '#333333',
+    color: colors.text,
+    marginBottom: 6,
   },
 
   quantity: {
-    fontSize: 24,
+    fontSize: 27,
     fontWeight: 'bold',
-    marginLeft: 10,
+    marginLeft: 12,
   },
 
   type: {
-    fontSize: 15,
+    fontSize: 13,
     fontWeight: 'bold',
-    marginBottom: 8,
   },
 
-  entry: {
-    color: '#174C46',
-  },
-
-  exit: {
-    color: '#C0392B',
+  divider: {
+    height: 1,
+    backgroundColor: colors.border,
+    marginVertical: 12,
   },
 
   reason: {
-    fontSize: 14,
-    color: '#555555',
-    marginBottom: 5,
+    fontSize: 13,
+    color: colors.textSecondary,
+    marginBottom: 6,
   },
 
   date: {
     fontSize: 12,
-    color: '#777777',
+    color: colors.textSecondary,
+  },
+
+  emptyCard: {
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 12,
+    padding: 25,
   },
 
   empty: {
-    color: '#777777',
+    color: colors.textSecondary,
     textAlign: 'center',
   },
 

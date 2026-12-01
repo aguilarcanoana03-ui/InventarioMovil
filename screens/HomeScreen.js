@@ -7,6 +7,8 @@ import {
   ScrollView,
 } from 'react-native';
 
+import colors from '../theme/colors';
+
 const HomeScreen = ({ productos }) => {
 
   // 1. Calcular las estadísticas
@@ -30,7 +32,10 @@ const HomeScreen = ({ productos }) => {
   // 3. Interfaz
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView
+      contentContainerStyle={styles.container}
+      showsVerticalScrollIndicator={false}
+    >
 
       <Text style={styles.title}>
         Inventario Móvil
@@ -45,16 +50,24 @@ const HomeScreen = ({ productos }) => {
       <View style={styles.mainCard}>
 
         <Text style={styles.mainLabel}>
-          Valor del inventario
+          VALOR DEL INVENTARIO
         </Text>
 
         <Text style={styles.mainValue}>
           {valorInventario.toLocaleString('es-PY')} Gs.
         </Text>
 
+        <Text style={styles.mainDescription}>
+          Valor total de las existencias actuales
+        </Text>
+
       </View>
 
-      {/* Tarjetas de estadísticas */}
+      {/* Estadísticas generales */}
+
+      <Text style={styles.sectionTitle}>
+        Resumen de existencias
+      </Text>
 
       <View style={styles.row}>
 
@@ -66,6 +79,10 @@ const HomeScreen = ({ productos }) => {
 
           <Text style={styles.number}>
             {totalProductos}
+          </Text>
+
+          <Text style={styles.cardDescription}>
+            Registrados
           </Text>
 
         </View>
@@ -80,23 +97,47 @@ const HomeScreen = ({ productos }) => {
             {totalUnidades}
           </Text>
 
+          <Text style={styles.cardDescription}>
+            Disponibles
+          </Text>
+
         </View>
 
       </View>
 
-      <View style={styles.alertCard}>
+      {/* Tarjeta de stock bajo */}
 
-        <Text style={styles.alertLabel}>
+      <View style={[
+        styles.alertCard,
+        productosStockBajo.length === 0
+          && styles.normalCard
+      ]}>
+
+        <Text style={[
+          styles.alertLabel,
+          productosStockBajo.length === 0
+            && styles.normalText
+        ]}>
           Productos con stock bajo
         </Text>
 
-        <Text style={styles.alertNumber}>
+        <Text style={[
+          styles.alertNumber,
+          productosStockBajo.length === 0
+            && styles.normalText
+        ]}>
           {productosStockBajo.length}
+        </Text>
+
+        <Text style={styles.cardDescription}>
+          {productosStockBajo.length === 0
+            ? 'Existencias suficientes'
+            : 'Productos que necesitan reposición'}
         </Text>
 
       </View>
 
-      {/* Lista de productos con stock bajo */}
+      {/* Lista de alertas */}
 
       <Text style={styles.sectionTitle}>
         Alertas de inventario
@@ -116,7 +157,7 @@ const HomeScreen = ({ productos }) => {
 
       {productosStockBajo.map(p => (
 
-        <View key={p.id} style={styles.productCard}>
+        <View key={p.id} style={styles.warningCard}>
 
           <Text style={styles.productName}>
             {p.nombre}
@@ -130,7 +171,7 @@ const HomeScreen = ({ productos }) => {
             Stock actual: {p.stock} unidades
           </Text>
 
-          <Text>
+          <Text style={styles.minimum}>
             Stock mínimo: {p.stockMinimo}
           </Text>
 
@@ -149,39 +190,55 @@ const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
     padding: 20,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: colors.background,
   },
 
   title: {
-    fontSize: 28,
+    fontSize: 30,
     fontWeight: 'bold',
-    color: '#174C46',
+    color: colors.text,
   },
 
   subtitle: {
-    fontSize: 16,
-    color: '#555555',
-    marginTop: 10,
-    marginBottom: 20,
+    fontSize: 15,
+    color: colors.textSecondary,
+    marginTop: 8,
+    marginBottom: 25,
   },
 
   mainCard: {
-    backgroundColor: '#174C46',
-    padding: 20,
-    borderRadius: 12,
-    marginBottom: 15,
+    backgroundColor: colors.primaryLight,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    padding: 22,
+    borderRadius: 16,
+    marginBottom: 25,
   },
 
   mainLabel: {
-    color: '#ffffff',
-    fontSize: 16,
+    color: colors.accent,
+    fontSize: 13,
+    fontWeight: 'bold',
+    letterSpacing: 1,
   },
 
   mainValue: {
-    color: '#ffffff',
-    fontSize: 30,
+    color: colors.text,
+    fontSize: 32,
     fontWeight: 'bold',
-    marginTop: 10,
+    marginVertical: 12,
+  },
+
+  mainDescription: {
+    color: colors.textSecondary,
+    fontSize: 12,
+  },
+
+  sectionTitle: {
+    fontSize: 19,
+    fontWeight: 'bold',
+    color: colors.text,
+    marginBottom: 15,
   },
 
   row: {
@@ -192,76 +249,108 @@ const styles = StyleSheet.create({
 
   card: {
     flex: 1,
-    backgroundColor: '#ffffff',
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
     padding: 18,
-    borderRadius: 12,
+    borderRadius: 14,
   },
 
   label: {
     fontSize: 15,
-    color: '#555555',
+    color: colors.textSecondary,
   },
 
   number: {
-    fontSize: 32,
+    fontSize: 36,
     fontWeight: 'bold',
-    color: '#174C46',
-    marginTop: 8,
+    color: colors.accent,
+    marginVertical: 8,
+  },
+
+  cardDescription: {
+    fontSize: 12,
+    color: colors.textSecondary,
   },
 
   alertCard: {
-    backgroundColor: '#FFF0D9',
-    borderRadius: 12,
+    backgroundColor: colors.warningBackground,
+    borderWidth: 1,
+    borderColor: colors.warning,
+    borderRadius: 14,
     padding: 18,
-    marginBottom: 20,
+    marginBottom: 25,
+  },
+
+  normalCard: {
+    backgroundColor: colors.card,
+    borderColor: colors.border,
   },
 
   alertLabel: {
-    fontSize: 16,
-    color: '#B45309',
+    fontSize: 15,
+    color: colors.warning,
+    fontWeight: 'bold',
   },
 
   alertNumber: {
-    fontSize: 32,
+    fontSize: 36,
     fontWeight: 'bold',
-    color: '#B45309',
-    marginTop: 8,
+    color: colors.warning,
+    marginVertical: 8,
   },
 
-  sectionTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#333333',
-    marginBottom: 15,
+  normalText: {
+    color: colors.accent,
   },
 
   productCard: {
-    backgroundColor: '#ffffff',
-    padding: 15,
-    borderRadius: 10,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 18,
+    borderRadius: 12,
     marginBottom: 10,
+  },
+
+  warningCard: {
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderLeftWidth: 4,
+    borderLeftColor: colors.warning,
+    padding: 18,
+    borderRadius: 12,
+    marginBottom: 12,
   },
 
   productName: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#333333',
+    color: colors.text,
   },
 
   category: {
-    color: '#777777',
-    marginBottom: 8,
+    fontSize: 14,
+    color: colors.textSecondary,
+    marginVertical: 8,
   },
 
   warning: {
-    color: '#B45309',
+    color: colors.warning,
     fontWeight: 'bold',
     marginBottom: 5,
   },
 
+  minimum: {
+    color: colors.textSecondary,
+    fontSize: 14,
+  },
+
   success: {
-    color: '#174C46',
+    color: colors.success,
     textAlign: 'center',
+    fontSize: 14,
   },
 
 });

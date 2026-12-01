@@ -14,6 +14,17 @@ import {
   StyleSheet,
 } from 'react-native';
 
+import colors from '../theme/colors';
+
+// Categorías en español
+
+const nombresCategorias = {
+  laptops: 'Notebooks',
+  smartphones: 'Celulares',
+  tablets: 'Tablets',
+  'mobile-accessories': 'Accesorios',
+};
+
 export default function CatalogDetailScreen({ route }) {
 
   // 1. Recibir el ID del producto
@@ -26,7 +37,7 @@ export default function CatalogDetailScreen({ route }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // 3. Consultar el detalle del producto
+  // 3. Consultar la API
 
   const cargarDetalle = useCallback(async () => {
 
@@ -60,32 +71,34 @@ export default function CatalogDetailScreen({ route }) {
 
   }, [id]);
 
-  // 4. Ejecutar la consulta
-
   useEffect(() => {
     cargarDetalle();
   }, [cargarDetalle]);
 
-  // 5. Estado de carga
+  // 4. Estado de carga
 
   if (loading) {
+
     return (
       <View style={styles.center}>
 
         <ActivityIndicator
           size="large"
-          color="#174C46"
+          color={colors.accent}
         />
 
-        <Text>Cargando detalle...</Text>
+        <Text style={styles.subtitle}>
+          Cargando detalle...
+        </Text>
 
       </View>
     );
   }
 
-  // 6. Estado de error
+  // 5. Estado de error
 
   if (error) {
+
     return (
       <View style={styles.center}>
 
@@ -97,29 +110,37 @@ export default function CatalogDetailScreen({ route }) {
           style={styles.button}
           onPress={cargarDetalle}
         >
+
           <Text style={styles.buttonText}>
             REINTENTAR
           </Text>
+
         </Pressable>
 
       </View>
     );
   }
 
-  // 7. Verificar si existe el producto
-
   if (!producto) {
+
     return (
       <View style={styles.center}>
-        <Text>Producto no disponible.</Text>
+        <Text style={styles.subtitle}>
+          Producto no disponible.
+        </Text>
       </View>
     );
   }
 
-  // 8. Mostrar la información
+  // 6. Interfaz
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView
+      contentContainerStyle={styles.container}
+      showsVerticalScrollIndicator={false}
+    >
+
+      {/* Fotografía */}
 
       <Image
         source={{ uri: producto.thumbnail }}
@@ -127,12 +148,43 @@ export default function CatalogDetailScreen({ route }) {
         resizeMode="contain"
       />
 
+      {/* Categoría y nombre */}
+
+      <Text style={styles.category}>
+        {nombresCategorias[producto.category]
+          || producto.category}
+      </Text>
+
       <Text style={styles.title}>
         {producto.title}
       </Text>
 
-      <Text style={styles.category}>
-        {producto.category}
+      <Text style={styles.brand}>
+        {producto.brand || 'Marca no especificada'}
+      </Text>
+
+      {/* Precio */}
+
+      <View style={styles.priceCard}>
+
+        <Text style={styles.priceLabel}>
+          Precio de referencia
+        </Text>
+
+        <Text style={styles.price}>
+          {producto.price}
+        </Text>
+
+        <Text style={styles.subtitle}>
+          Valor proporcionado por la API
+        </Text>
+
+      </View>
+
+      {/* Información del producto */}
+
+      <Text style={styles.sectionTitle}>
+        Información del producto
       </Text>
 
       <View style={styles.card}>
@@ -145,6 +197,8 @@ export default function CatalogDetailScreen({ route }) {
           {producto.description}
         </Text>
 
+        <View style={styles.divider} />
+
         <Text style={styles.label}>
           Marca
         </Text>
@@ -152,6 +206,8 @@ export default function CatalogDetailScreen({ route }) {
         <Text style={styles.value}>
           {producto.brand || 'No especificada'}
         </Text>
+
+        <View style={styles.divider} />
 
         <Text style={styles.label}>
           Código de barras
@@ -161,13 +217,7 @@ export default function CatalogDetailScreen({ route }) {
           {producto.meta?.barcode || 'No disponible'}
         </Text>
 
-        <Text style={styles.label}>
-          Precio de referencia
-        </Text>
-
-        <Text style={styles.value}>
-          {producto.price}
-        </Text>
+        <View style={styles.divider} />
 
         <Text style={styles.label}>
           Stock de referencia
@@ -179,11 +229,18 @@ export default function CatalogDetailScreen({ route }) {
 
       </View>
 
+      {/* Aviso del catálogo externo */}
+
       <View style={styles.notice}>
 
+        <Text style={styles.noticeTitle}>
+          Catálogo externo
+        </Text>
+
         <Text style={styles.noticeText}>
-          Información obtenida de un catálogo externo.
-          No corresponde a las existencias de tu inventario.
+          Los datos provienen de DummyJSON y son
+          demostrativos. No corresponden a las
+          existencias de tu inventario.
         </Text>
 
       </View>
@@ -192,14 +249,14 @@ export default function CatalogDetailScreen({ route }) {
   );
 }
 
-// 9. Estilos
+// 7. Estilos
 
 const styles = StyleSheet.create({
 
   container: {
     flexGrow: 1,
     padding: 20,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: colors.background,
   },
 
   center: {
@@ -207,83 +264,138 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: 20,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: colors.background,
     gap: 15,
   },
 
   image: {
     width: '100%',
-    height: 220,
-    backgroundColor: '#ffffff',
-    borderRadius: 12,
+    height: 240,
+    backgroundColor: '#E2E8F0',
+    borderRadius: 14,
     marginBottom: 20,
-  },
-
-  title: {
-    fontSize: 25,
-    fontWeight: 'bold',
-    color: '#174C46',
   },
 
   category: {
+    color: colors.accent,
+    fontSize: 14,
+    fontWeight: 'bold',
+    marginBottom: 8,
+  },
+
+  title: {
+    fontSize: 27,
+    fontWeight: 'bold',
+    color: colors.text,
+    marginBottom: 6,
+  },
+
+  brand: {
     fontSize: 16,
-    color: '#777777',
-    marginTop: 5,
+    color: colors.textSecondary,
     marginBottom: 20,
   },
 
-  card: {
-    backgroundColor: '#ffffff',
-    borderRadius: 12,
+  subtitle: {
+    fontSize: 14,
+    color: colors.textSecondary,
+  },
+
+  priceCard: {
+    backgroundColor: colors.primaryLight,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    borderRadius: 14,
     padding: 20,
+    marginBottom: 25,
+  },
+
+  priceLabel: {
+    fontSize: 15,
+    color: colors.accent,
+  },
+
+  price: {
+    color: colors.text,
+    fontSize: 34,
+    fontWeight: 'bold',
+    marginVertical: 8,
+  },
+
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: colors.text,
     marginBottom: 15,
+  },
+
+  card: {
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 14,
+    padding: 20,
+    marginBottom: 20,
   },
 
   label: {
     fontSize: 14,
-    color: '#777777',
-    marginBottom: 5,
+    color: colors.textSecondary,
+    marginBottom: 6,
   },
 
   value: {
     fontSize: 17,
     fontWeight: 'bold',
-    color: '#333333',
-    marginBottom: 15,
+    color: colors.text,
   },
 
   description: {
     fontSize: 15,
-    color: '#333333',
-    lineHeight: 22,
-    marginBottom: 20,
+    color: colors.text,
+    lineHeight: 23,
+  },
+
+  divider: {
+    height: 1,
+    backgroundColor: colors.border,
+    marginVertical: 18,
   },
 
   notice: {
-    backgroundColor: '#E5F0ED',
+    backgroundColor: colors.primaryLight,
     padding: 15,
-    borderRadius: 8,
+    borderRadius: 10,
+    borderLeftWidth: 3,
+    borderLeftColor: colors.accent,
+  },
+
+  noticeTitle: {
+    color: colors.accent,
+    fontSize: 15,
+    fontWeight: 'bold',
+    marginBottom: 8,
   },
 
   noticeText: {
-    color: '#174C46',
+    color: colors.textSecondary,
     fontSize: 13,
     lineHeight: 20,
   },
 
   error: {
-    color: '#C0392B',
+    color: colors.danger,
     textAlign: 'center',
   },
 
   button: {
-    backgroundColor: '#174C46',
+    backgroundColor: colors.primary,
     padding: 15,
     borderRadius: 8,
   },
 
   buttonText: {
-    color: '#ffffff',
+    color: colors.white,
     fontWeight: 'bold',
   },
 

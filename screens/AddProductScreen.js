@@ -20,6 +20,8 @@ import {
 
 import { File, Paths } from 'expo-file-system';
 
+import colors from '../theme/colors';
+
 const AddProductScreen = ({ productos, onAdd }) => {
 
   // 1. Estados del formulario
@@ -31,7 +33,7 @@ const AddProductScreen = ({ productos, onAdd }) => {
   const [stock, setStock] = useState('');
   const [stockMinimo, setStockMinimo] = useState('5');
 
-  // 2. NUEVO: estados de la cámara
+  // 2. Estados de la cámara
 
   const [imagen, setImagen] = useState(null);
   const [modoCamara, setModoCamara] = useState(null);
@@ -45,7 +47,7 @@ const AddProductScreen = ({ productos, onAdd }) => {
   const cameraRef = useRef(null);
   const escaneadoRef = useRef(false);
 
-  // 3. NUEVO: abrir la cámara
+  // 3. Abrir la cámara
 
   async function abrirCamara(modo) {
 
@@ -84,7 +86,7 @@ const AddProductScreen = ({ productos, onAdd }) => {
     }
   }
 
-  // 4. NUEVO: cerrar la cámara
+  // 4. Cerrar la cámara
 
   function cerrarCamara() {
 
@@ -93,7 +95,7 @@ const AddProductScreen = ({ productos, onAdd }) => {
 
   }
 
-  // 5. NUEVO: tomar fotografía
+  // 5. Tomar fotografía
 
   async function tomarFoto() {
 
@@ -135,11 +137,9 @@ const AddProductScreen = ({ productos, onAdd }) => {
     }
   }
 
-  // 6. NUEVO: detectar código de barras
+  // 6. Escanear código de barras
 
   function escanearCodigo({ data }) {
-
-    // Evitar lecturas repetidas
 
     if (escaneadoRef.current) {
       return;
@@ -218,7 +218,7 @@ const AddProductScreen = ({ productos, onAdd }) => {
       return;
     }
 
-    // Evitar códigos de barras duplicados
+    // Evitar códigos duplicados
 
     const codigoExiste = productos.some(
       p => p.codigoBarras === codigoBarras.trim()
@@ -242,7 +242,7 @@ const AddProductScreen = ({ productos, onAdd }) => {
 
       let imagenGuardada = null;
 
-      // NUEVO: guardar fotografía permanentemente
+      // Guardar fotografía permanentemente
 
       if (imagen) {
 
@@ -259,9 +259,10 @@ const AddProductScreen = ({ productos, onAdd }) => {
 
       }
 
-      // Crear el producto
+      // Crear producto
 
       const nuevoProducto = {
+
         id: id,
         nombre: nombre.trim(),
         codigoBarras: codigoBarras.trim(),
@@ -270,9 +271,8 @@ const AddProductScreen = ({ productos, onAdd }) => {
         stock: stockNumero,
         stockMinimo: minimoNumero,
         imagen: imagenGuardada,
-      };
 
-      // Enviar producto a App.js
+      };
 
       onAdd(nuevoProducto);
 
@@ -309,182 +309,239 @@ const AddProductScreen = ({ productos, onAdd }) => {
     }
   }
 
-  // 8. Interfaz del formulario
+  // 8. Interfaz
 
   return (
     <ScrollView
       contentContainerStyle={styles.container}
       keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
     >
 
       <Text style={styles.title}>
-        Registrar producto
+        Nuevo producto
       </Text>
 
       <Text style={styles.subtitle}>
-        Completá los datos del producto.
+        Agregá un producto a tu inventario
       </Text>
 
-      {/* Fotografía del producto */}
+      {/* Sección de fotografía */}
 
-      {imagen ? (
+      <Text style={styles.sectionTitle}>
+        Fotografía del producto
+      </Text>
 
-        <Image
-          source={{ uri: imagen }}
-          style={styles.image}
-          resizeMode="contain"
-        />
+      <View style={styles.photoCard}>
 
-      ) : (
+        {imagen ? (
 
-        <View style={styles.imagePlaceholder}>
+          <Image
+            source={{ uri: imagen }}
+            style={styles.image}
+            resizeMode="contain"
+          />
 
-          <Text style={styles.placeholderText}>
-            Sin fotografía
-          </Text>
+        ) : (
 
-        </View>
+          <View style={styles.imagePlaceholder}>
 
-      )}
+            <Text style={styles.placeholderText}>
+              Sin fotografía
+            </Text>
 
-      <Pressable
-        style={styles.cameraButton}
-        onPress={() => abrirCamara('foto')}
-        disabled={guardando}
-      >
+            <Text style={styles.photoDescription}>
+              Agregá una imagen del producto
+            </Text>
 
-        <Text style={styles.buttonText}>
-          {imagen ? 'Cambiar fotografía' : 'Tomar fotografía'}
-        </Text>
+          </View>
 
-      </Pressable>
-
-      {imagen && (
+        )}
 
         <Pressable
-          onPress={() => setImagen(null)}
+          style={styles.cameraButton}
+          onPress={() => abrirCamara('foto')}
           disabled={guardando}
         >
 
-          <Text style={styles.removePhoto}>
-            Quitar fotografía
+          <Text style={styles.accentButtonText}>
+            {imagen
+              ? 'Cambiar fotografía'
+              : '+ Tomar fotografía'}
           </Text>
 
         </Pressable>
 
-      )}
+        {imagen && (
 
-      {/* Nombre */}
+          <Pressable
+            onPress={() => setImagen(null)}
+            disabled={guardando}
+          >
 
-      <Text style={styles.label}>
-        Nombre del producto
-      </Text>
+            <Text style={styles.removePhoto}>
+              Quitar fotografía
+            </Text>
 
-      <TextInput
-        style={styles.input}
-        placeholder="Ej. Mouse inalámbrico"
-        value={nombre}
-        onChangeText={setNombre}
-      />
+          </Pressable>
 
-      {/* Código de barras */}
-
-      <Text style={styles.label}>
-        Código de barras
-      </Text>
-
-      <View style={styles.barcodeRow}>
-
-        <TextInput
-          style={[
-            styles.input,
-            styles.barcodeInput
-          ]}
-          placeholder="Ingresar código"
-          value={codigoBarras}
-          onChangeText={setCodigoBarras}
-          autoCapitalize="none"
-        />
-
-        <Pressable
-          style={styles.scanButton}
-          onPress={() => abrirCamara('escaner')}
-          disabled={guardando}
-        >
-
-          <Text style={styles.buttonText}>
-            Escanear
-          </Text>
-
-        </Pressable>
+        )}
 
       </View>
 
-      {/* Categoría */}
+      {/* Información general */}
 
-      <Text style={styles.label}>
-        Categoría
+      <Text style={styles.sectionTitle}>
+        Información general
       </Text>
 
-      <TextInput
-        style={styles.input}
-        placeholder="Ej. Electrónica"
-        value={categoria}
-        onChangeText={setCategoria}
-      />
+      <View style={styles.card}>
 
-      {/* Precio */}
+        <Text style={styles.label}>
+          Nombre del producto
+        </Text>
 
-      <Text style={styles.label}>
-        Precio unitario (Gs.)
+        <TextInput
+          style={styles.input}
+          placeholder="Ej. Mouse inalámbrico"
+          placeholderTextColor={colors.textSecondary}
+          selectionColor={colors.accent}
+          value={nombre}
+          onChangeText={setNombre}
+        />
+
+        <Text style={styles.label}>
+          Código de barras
+        </Text>
+
+        <View style={styles.barcodeRow}>
+
+          <TextInput
+            style={[
+              styles.input,
+              styles.barcodeInput
+            ]}
+            placeholder="Ingresar código"
+            placeholderTextColor={colors.textSecondary}
+            selectionColor={colors.accent}
+            value={codigoBarras}
+            onChangeText={setCodigoBarras}
+            autoCapitalize="none"
+          />
+
+          <Pressable
+            style={styles.scanButton}
+            onPress={() => abrirCamara('escaner')}
+            disabled={guardando}
+          >
+
+            <Text style={styles.buttonText}>
+              Escanear
+            </Text>
+
+          </Pressable>
+
+        </View>
+
+        <Text style={styles.label}>
+          Categoría
+        </Text>
+
+        <TextInput
+          style={styles.input}
+          placeholder="Ej. Electrónica"
+          placeholderTextColor={colors.textSecondary}
+          selectionColor={colors.accent}
+          value={categoria}
+          onChangeText={setCategoria}
+        />
+
+      </View>
+
+      {/* Precio y existencias */}
+
+      <Text style={styles.sectionTitle}>
+        Precio y existencias
       </Text>
 
-      <TextInput
-        style={styles.input}
-        placeholder="Ej. 85000"
-        value={precio}
-        onChangeText={setPrecio}
-        keyboardType="numeric"
-      />
+      <View style={styles.card}>
 
-      {/* Stock inicial */}
+        <Text style={styles.label}>
+          Precio unitario (Gs.)
+        </Text>
 
-      <Text style={styles.label}>
-        Stock inicial
-      </Text>
+        <TextInput
+          style={styles.input}
+          placeholder="Ej. 85000"
+          placeholderTextColor={colors.textSecondary}
+          selectionColor={colors.accent}
+          value={precio}
+          onChangeText={setPrecio}
+          keyboardType="numeric"
+        />
 
-      <TextInput
-        style={styles.input}
-        placeholder="Ej. 15"
-        value={stock}
-        onChangeText={setStock}
-        keyboardType="numeric"
-      />
+        <View style={styles.stockRow}>
 
-      {/* Stock mínimo */}
+          <View style={styles.stockField}>
 
-      <Text style={styles.label}>
-        Stock mínimo
-      </Text>
+            <Text style={styles.label}>
+              Stock inicial
+            </Text>
 
-      <TextInput
-        style={styles.input}
-        placeholder="Ej. 5"
-        value={stockMinimo}
-        onChangeText={setStockMinimo}
-        keyboardType="numeric"
-      />
+            <TextInput
+              style={styles.input}
+              placeholder="Ej. 15"
+              placeholderTextColor={colors.textSecondary}
+              selectionColor={colors.accent}
+              value={stock}
+              onChangeText={setStock}
+              keyboardType="numeric"
+            />
+
+          </View>
+
+          <View style={styles.stockField}>
+
+            <Text style={styles.label}>
+              Stock mínimo
+            </Text>
+
+            <TextInput
+              style={styles.input}
+              placeholder="Ej. 5"
+              placeholderTextColor={colors.textSecondary}
+              selectionColor={colors.accent}
+              value={stockMinimo}
+              onChangeText={setStockMinimo}
+              keyboardType="numeric"
+            />
+
+          </View>
+
+        </View>
+
+        <Text style={styles.helpText}>
+          Se generará una alerta cuando las existencias
+          alcancen el stock mínimo o sean inferiores.
+        </Text>
+
+      </View>
 
       {/* Guardar producto */}
 
       <Pressable
-        style={styles.saveButton}
+        style={[
+          styles.saveButton,
+          guardando && styles.disabledButton
+        ]}
         onPress={guardarProducto}
         disabled={guardando}
       >
 
         <Text style={styles.buttonText}>
-          {guardando ? 'Guardando...' : 'Guardar producto'}
+          {guardando
+            ? 'Guardando...'
+            : 'Guardar producto'}
         </Text>
 
       </Pressable>
@@ -558,7 +615,11 @@ const AddProductScreen = ({ productos, onAdd }) => {
           {modoCamara === 'foto' ? (
 
             <Pressable
-              style={styles.captureButton}
+              style={[
+                styles.captureButton,
+                (!camaraLista || capturando)
+                  && styles.disabledButton
+              ]}
               onPress={tomarFoto}
               disabled={!camaraLista || capturando}
             >
@@ -605,74 +666,117 @@ const styles = StyleSheet.create({
 
   container: {
     flexGrow: 1,
-    padding: 20,
-    backgroundColor: '#f5f5f5',
+    padding: 18,
+    backgroundColor: colors.background,
   },
 
   title: {
-    fontSize: 26,
+    fontSize: 28,
     fontWeight: 'bold',
-    color: '#174C46',
+    color: colors.text,
   },
 
   subtitle: {
-    fontSize: 15,
-    color: '#555555',
+    fontSize: 14,
+    color: colors.textSecondary,
     marginTop: 8,
-    marginBottom: 20,
+    marginBottom: 25,
+  },
+
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: colors.text,
+    marginBottom: 12,
+  },
+
+  card: {
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 14,
+    padding: 15,
+    marginBottom: 24,
+  },
+
+  photoCard: {
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 14,
+    padding: 15,
+    marginBottom: 24,
   },
 
   label: {
-    fontSize: 15,
-    fontWeight: 'bold',
-    color: '#333333',
+    fontSize: 14,
+    fontWeight: '500',
+    color: colors.text,
     marginBottom: 8,
   },
 
   input: {
-    backgroundColor: '#ffffff',
+    backgroundColor: colors.input,
     borderWidth: 1,
-    borderColor: '#cccccc',
-    borderRadius: 8,
-    padding: 12,
-    fontSize: 16,
+    borderColor: colors.border,
+    borderRadius: 10,
+    padding: 13,
+    fontSize: 15,
+    color: colors.text,
     marginBottom: 18,
   },
 
   image: {
     width: '100%',
-    height: 180,
-    backgroundColor: '#ffffff',
+    height: 190,
+    backgroundColor: '#E2E8F0',
     borderRadius: 10,
-    marginBottom: 10,
+    marginBottom: 12,
   },
 
   imagePlaceholder: {
     height: 130,
-    backgroundColor: '#E5F0ED',
-    borderRadius: 10,
+    backgroundColor: colors.primaryLight,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    borderStyle: 'dashed',
+    borderRadius: 12,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 10,
+    marginBottom: 12,
   },
 
   placeholderText: {
-    color: '#174C46',
-    fontSize: 16,
+    color: colors.accent,
+    fontSize: 17,
+    fontWeight: 'bold',
+  },
+
+  photoDescription: {
+    fontSize: 12,
+    color: colors.textSecondary,
+    marginTop: 8,
   },
 
   cameraButton: {
-    backgroundColor: '#174C46',
+    backgroundColor: colors.primaryLight,
+    borderWidth: 1,
+    borderColor: colors.primary,
     padding: 13,
-    borderRadius: 8,
+    borderRadius: 10,
     alignItems: 'center',
-    marginBottom: 18,
+  },
+
+  accentButtonText: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: colors.accent,
   },
 
   removePhoto: {
-    color: '#C0392B',
+    color: colors.danger,
     textAlign: 'center',
-    marginBottom: 18,
+    marginTop: 15,
   },
 
   barcodeRow: {
@@ -687,22 +791,41 @@ const styles = StyleSheet.create({
   },
 
   scanButton: {
-    backgroundColor: '#174C46',
+    backgroundColor: colors.primary,
     padding: 12,
-    borderRadius: 8,
+    borderRadius: 10,
     justifyContent: 'center',
   },
 
+  stockRow: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+
+  stockField: {
+    flex: 1,
+  },
+
+  helpText: {
+    fontSize: 12,
+    color: colors.textSecondary,
+    lineHeight: 18,
+  },
+
   saveButton: {
-    backgroundColor: '#174C46',
-    padding: 16,
-    borderRadius: 8,
+    backgroundColor: colors.primary,
+    padding: 17,
+    borderRadius: 12,
     alignItems: 'center',
-    marginTop: 5,
+    marginBottom: 20,
+  },
+
+  disabledButton: {
+    opacity: 0.5,
   },
 
   buttonText: {
-    color: '#ffffff',
+    color: colors.white,
     fontWeight: 'bold',
     fontSize: 15,
     textAlign: 'center',
@@ -710,13 +833,13 @@ const styles = StyleSheet.create({
 
   cameraContainer: {
     flex: 1,
-    backgroundColor: '#111111',
+    backgroundColor: colors.background,
     padding: 20,
     paddingTop: 45,
   },
 
   cameraTitle: {
-    color: '#ffffff',
+    color: colors.text,
     fontSize: 22,
     fontWeight: 'bold',
     textAlign: 'center',
@@ -728,21 +851,23 @@ const styles = StyleSheet.create({
   },
 
   cameraInstructions: {
-    color: '#ffffff',
+    color: colors.accent,
     textAlign: 'center',
     marginVertical: 20,
   },
 
   captureButton: {
-    backgroundColor: '#174C46',
-    borderRadius: 8,
+    backgroundColor: colors.primary,
+    borderRadius: 10,
     padding: 16,
     marginTop: 20,
   },
 
   cancelButton: {
-    backgroundColor: '#555555',
-    borderRadius: 8,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 10,
     padding: 16,
     marginTop: 12,
   },

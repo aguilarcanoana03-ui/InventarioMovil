@@ -14,19 +14,37 @@ import {
   StyleSheet,
 } from 'react-native';
 
-// 1. Dirección de la API
+import colors from '../theme/colors';
 
-const API_URL = 'https://dummyjson.com/products?limit=30';
+// 1. Consultar todos los productos
+
+const API_URL = 'https://dummyjson.com/products?limit=0';
+
+// 2. Categorías tecnológicas
+
+const categoriasTecnologicas = [
+  'laptops',
+  'smartphones',
+  'tablets',
+  'mobile-accessories',
+];
+
+// Traducir los nombres de las categorías
+
+const nombresCategorias = {
+  laptops: 'Notebooks',
+  smartphones: 'Celulares',
+  tablets: 'Tablets',
+  'mobile-accessories': 'Accesorios',
+};
 
 export default function CatalogScreen({ navigation }) {
-
-  // 2. Estados de la consulta
 
   const [productosAPI, setProductosAPI] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // 3. Obtener los productos de la API
+  // 3. Consultar la API
 
   const cargarProductos = useCallback(async () => {
 
@@ -43,7 +61,14 @@ export default function CatalogScreen({ navigation }) {
 
       const json = await response.json();
 
-      setProductosAPI(json.products || []);
+      // Seleccionar solamente productos tecnológicos
+
+      const productosTecnologicos =
+        (json.products || []).filter(p =>
+          categoriasTecnologicas.includes(p.category)
+        );
+
+      setProductosAPI(productosTecnologicos);
 
     } catch (e) {
 
@@ -58,13 +83,11 @@ export default function CatalogScreen({ navigation }) {
 
   }, []);
 
-  // 4. Ejecutar la consulta al abrir la pantalla
-
   useEffect(() => {
     cargarProductos();
   }, [cargarProductos]);
 
-  // 5. Estado de carga
+  // 4. Estado de carga
 
   if (loading) {
 
@@ -73,16 +96,18 @@ export default function CatalogScreen({ navigation }) {
 
         <ActivityIndicator
           size="large"
-          color="#174C46"
+          color={colors.accent}
         />
 
-        <Text>Cargando productos...</Text>
+        <Text style={styles.subtitle}>
+          Cargando productos...
+        </Text>
 
       </View>
     );
   }
 
-  // 6. Estado de error
+  // 5. Estado de error
 
   if (error) {
 
@@ -97,80 +122,104 @@ export default function CatalogScreen({ navigation }) {
           style={styles.button}
           onPress={cargarProductos}
         >
+
           <Text style={styles.buttonText}>
             REINTENTAR
           </Text>
+
         </Pressable>
 
       </View>
     );
   }
 
-  // 7. Mostrar los productos con FlatList
+  // 6. Interfaz del catálogo
 
   return (
-    <FlatList
 
-      contentContainerStyle={styles.container}
+    <View style={styles.container}>
 
-      data={productosAPI}
+      <Text style={styles.title}>
+        Tecnología
+      </Text>
 
-      keyExtractor={item => item.id.toString()}
+      <Text style={styles.subtitle}>
+        Explorá el catálogo externo
+      </Text>
 
-      ListEmptyComponent={
-        <Text style={styles.empty}>
-          No hay productos para mostrar.
-        </Text>
-      }
+      <Text style={styles.total}>
+        {productosAPI.length} productos disponibles
+      </Text>
 
-      renderItem={({ item }) => (
+      <FlatList
 
-        <Pressable
-          style={styles.card}
-          onPress={() =>
-            navigation.navigate('CatalogDetail', {
-              id: item.id
-            })
-          }
-        >
+        data={productosAPI}
 
-          <Image
-            source={{ uri: item.thumbnail }}
-            style={styles.image}
-            resizeMode="contain"
-          />
+        keyExtractor={item => item.id.toString()}
 
-          <View style={styles.info}>
+        showsVerticalScrollIndicator={false}
 
-            <Text style={styles.name}>
-              {item.title}
-            </Text>
+        ListEmptyComponent={
+          <Text style={styles.empty}>
+            No hay productos disponibles.
+          </Text>
+        }
 
-            <Text style={styles.category}>
-              {item.category}
-            </Text>
+        renderItem={({ item }) => (
 
-            <Text style={styles.detail}>
-              Ver detalles ›
-            </Text>
+          <Pressable
 
-          </View>
+            style={styles.card}
 
-        </Pressable>
+            onPress={() =>
+              navigation.navigate('CatalogDetail', {
+                id: item.id
+              })
+            }
 
-      )}
-    />
+          >
+
+            <Image
+              source={{ uri: item.thumbnail }}
+              style={styles.image}
+              resizeMode="contain"
+            />
+
+            <View style={styles.info}>
+
+              <Text style={styles.name}>
+                {item.title}
+              </Text>
+
+              <Text style={styles.category}>
+                {nombresCategorias[item.category]
+                  || item.category}
+              </Text>
+
+              <Text style={styles.detail}>
+                Ver detalles ›
+              </Text>
+
+            </View>
+
+          </Pressable>
+
+        )}
+
+      />
+
+    </View>
   );
 }
 
-// 8. Estilos
+// 7. Estilos del nuevo diseño
 
 const styles = StyleSheet.create({
 
   container: {
-    flexGrow: 1,
-    padding: 15,
-    backgroundColor: '#f5f5f5',
+    flex: 1,
+    padding: 18,
+    backgroundColor: colors.background,
   },
 
   center: {
@@ -178,25 +227,46 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: colors.background,
     gap: 15,
+  },
+
+  title: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: colors.text,
+    marginBottom: 8,
+  },
+
+  subtitle: {
+    fontSize: 15,
+    color: colors.textSecondary,
+    marginBottom: 12,
+  },
+
+  total: {
+    fontSize: 13,
+    color: colors.accent,
+    marginBottom: 18,
   },
 
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#ffffff',
-    padding: 12,
-    borderRadius: 10,
-    marginBottom: 10,
+    backgroundColor: colors.card,
+    padding: 14,
+    borderRadius: 12,
+    marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#dddddd',
+    borderColor: colors.border,
   },
 
   image: {
-    width: 75,
-    height: 75,
+    width: 85,
+    height: 85,
     marginRight: 15,
+    backgroundColor: '#E2E8F0',
+    borderRadius: 8,
   },
 
   info: {
@@ -204,43 +274,43 @@ const styles = StyleSheet.create({
   },
 
   name: {
-    fontSize: 16,
+    fontSize: 17,
     fontWeight: 'bold',
-    color: '#333333',
+    color: colors.text,
   },
 
   category: {
     fontSize: 14,
-    color: '#777777',
-    marginTop: 5,
+    color: colors.textSecondary,
+    marginTop: 6,
   },
 
   detail: {
-    color: '#174C46',
+    color: colors.accent,
     fontWeight: 'bold',
-    marginTop: 8,
+    marginTop: 10,
   },
 
   error: {
-    color: '#C0392B',
+    color: colors.danger,
     textAlign: 'center',
   },
 
   button: {
-    backgroundColor: '#174C46',
+    backgroundColor: colors.primary,
     padding: 15,
     borderRadius: 8,
   },
 
   buttonText: {
-    color: '#ffffff',
+    color: colors.white,
     fontWeight: 'bold',
   },
 
   empty: {
     textAlign: 'center',
     marginTop: 30,
-    color: '#777777',
+    color: colors.textSecondary,
   },
 
 });

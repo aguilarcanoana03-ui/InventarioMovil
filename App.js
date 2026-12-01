@@ -7,16 +7,23 @@ import {
   Text,
   ActivityIndicator,
   Alert,
+  StatusBar,
 } from 'react-native';
 
-import { NavigationContainer }
-  from '@react-navigation/native';
+import { Ionicons } from '@react-native-vector-icons/ionicons';
+
+import {
+  NavigationContainer,
+  DarkTheme,
+} from '@react-navigation/native';
 
 import { createBottomTabNavigator }
   from '@react-navigation/bottom-tabs';
 
 import { createNativeStackNavigator }
   from '@react-navigation/native-stack';
+
+import colors from './theme/colors';
 
 // Importar las pantallas
 
@@ -33,7 +40,46 @@ const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
 
 
-// 1. Navegación Stack de productos
+// 1. NUEVO: tema oscuro de navegación
+
+const temaOscuro = {
+
+  ...DarkTheme,
+
+  colors: {
+
+    ...DarkTheme.colors,
+
+    primary: colors.accent,
+    background: colors.background,
+    card: colors.card,
+    text: colors.text,
+    border: colors.border,
+    notification: colors.danger,
+
+  },
+
+};
+
+
+// 2. NUEVO: estilo de los encabezados
+
+const opcionesEncabezado = {
+
+  headerStyle: {
+    backgroundColor: colors.card,
+  },
+
+  headerTintColor: colors.accent,
+
+  headerTitleStyle: {
+    fontWeight: 'bold',
+  },
+
+};
+
+
+// 3. Navegación Stack de productos
 
 function ProductStack({
   productos,
@@ -43,24 +89,29 @@ function ProductStack({
 }) {
 
   return (
-    <Stack.Navigator>
+    <Stack.Navigator
+      screenOptions={opcionesEncabezado}
+    >
 
       <Stack.Screen
         name="ProductList"
         options={{ title: 'Productos' }}
       >
+
         {(props) => (
           <ProductsScreen
             {...props}
             productos={productos}
           />
         )}
+
       </Stack.Screen>
 
       <Stack.Screen
         name="ProductDetail"
         options={{ title: 'Detalle del producto' }}
       >
+
         {(props) => (
           <ProductDetailScreen
             {...props}
@@ -69,14 +120,14 @@ function ProductStack({
             onMove={onMove}
           />
         )}
-      </Stack.Screen>
 
-      {/* NUEVO: pantalla de edición */}
+      </Stack.Screen>
 
       <Stack.Screen
         name="EditProduct"
         options={{ title: 'Editar producto' }}
       >
+
         {(props) => (
           <EditProductScreen
             {...props}
@@ -84,6 +135,7 @@ function ProductStack({
             onEdit={onEdit}
           />
         )}
+
       </Stack.Screen>
 
     </Stack.Navigator>
@@ -91,17 +143,19 @@ function ProductStack({
 }
 
 
-// 2. Navegación Stack del catálogo externo
+// 4. Navegación Stack del catálogo
 
 function CatalogStack() {
 
   return (
-    <Stack.Navigator>
+    <Stack.Navigator
+      screenOptions={opcionesEncabezado}
+    >
 
       <Stack.Screen
         name="CatalogList"
         component={CatalogScreen}
-        options={{ title: 'Catálogo externo' }}
+        options={{ title: 'Catálogo tecnológico' }}
       />
 
       <Stack.Screen
@@ -115,7 +169,46 @@ function CatalogStack() {
 }
 
 
-// 3. Componente principal
+// 5. NUEVO: seleccionar los iconos
+
+function obtenerIcono(nombre, focused) {
+
+  switch (nombre) {
+
+    case 'Inicio':
+      return focused
+        ? 'home'
+        : 'home-outline';
+
+    case 'Registrar':
+      return focused
+        ? 'add-circle'
+        : 'add-circle-outline';
+
+    case 'Productos':
+      return focused
+        ? 'cube'
+        : 'cube-outline';
+
+    case 'Historial':
+      return focused
+        ? 'time'
+        : 'time-outline';
+
+    case 'Catálogo':
+      return focused
+        ? 'globe'
+        : 'globe-outline';
+
+    default:
+      return 'ellipse-outline';
+
+  }
+
+}
+
+
+// 6. Componente principal
 
 export default function App() {
 
@@ -126,13 +219,16 @@ export default function App() {
     movimientos: [],
   });
 
-  const [datosCargados, setDatosCargados] = useState(false);
-  const [errorCarga, setErrorCarga] = useState('');
+  const [datosCargados, setDatosCargados] =
+    useState(false);
+
+  const [errorCarga, setErrorCarga] =
+    useState('');
 
   const { productos, movimientos } = inventario;
 
 
-  // 4. Recuperar los datos guardados
+  // 7. Recuperar los datos guardados
 
   useEffect(() => {
 
@@ -148,7 +244,7 @@ export default function App() {
 
           const datosGuardados = JSON.parse(datos);
 
-          // Comprobar que los datos sean válidos
+          // Validar la estructura del inventario
 
           if (
             !datosGuardados ||
@@ -183,7 +279,7 @@ export default function App() {
   }, []);
 
 
-  // 5. Guardar los datos automáticamente
+  // 8. Guardar automáticamente
 
   useEffect(() => {
 
@@ -220,7 +316,7 @@ export default function App() {
   }, [inventario, datosCargados]);
 
 
-  // 6. Agregar productos
+  // 9. Agregar productos
 
   function agregarProducto(nuevoProducto) {
 
@@ -248,10 +344,11 @@ export default function App() {
         : anterior.movimientos,
 
     }));
+
   }
 
 
-  // 7. Eliminar productos
+  // 10. Eliminar productos
 
   function eliminarProducto(id) {
 
@@ -264,10 +361,11 @@ export default function App() {
       ),
 
     }));
+
   }
 
 
-  // 8. NUEVO: editar productos
+  // 11. Editar productos
 
   function editarProducto(id, cambios) {
 
@@ -284,14 +382,15 @@ export default function App() {
       ),
 
     }));
+
   }
 
 
-  // 9. Registrar entradas y salidas
+  // 12. Registrar entradas y salidas
 
   function registrarMovimiento(id, tipo, cantidad) {
 
-    // Validar cantidad y tipo de movimiento
+    // Validar cantidad y tipo
 
     if (
       !Number.isInteger(cantidad) ||
@@ -306,7 +405,7 @@ export default function App() {
 
     setInventario(anterior => {
 
-      // Buscar el producto
+      // Buscar producto
 
       const producto = anterior.productos.find(
         p => p.id === id
@@ -336,7 +435,7 @@ export default function App() {
         return anterior;
       }
 
-      // Crear el movimiento
+      // Crear movimiento
 
       const nuevoMovimiento = {
 
@@ -355,9 +454,11 @@ export default function App() {
       return {
 
         productos: anterior.productos.map(p =>
+
           p.id === id
             ? { ...p, stock: nuevoStock }
             : p
+
         ),
 
         movimientos: [
@@ -368,10 +469,11 @@ export default function App() {
       };
 
     });
+
   }
 
 
-  // 10. Pantalla de carga del inventario
+  // 13. Pantalla de carga
 
   if (!datosCargados) {
 
@@ -381,13 +483,15 @@ export default function App() {
         justifyContent: 'center',
         alignItems: 'center',
         padding: 20,
-        backgroundColor: '#f5f5f5',
+        backgroundColor: colors.background,
       }}>
+
+        <StatusBar barStyle="light-content" />
 
         {errorCarga ? (
 
           <Text style={{
-            color: 'red',
+            color: colors.danger,
             textAlign: 'center',
           }}>
             {errorCarga}
@@ -399,10 +503,13 @@ export default function App() {
 
             <ActivityIndicator
               size="large"
-              color="#174C46"
+              color={colors.accent}
             />
 
-            <Text style={{ marginTop: 15 }}>
+            <Text style={{
+              color: colors.text,
+              marginTop: 15,
+            }}>
               Cargando inventario...
             </Text>
 
@@ -412,19 +519,66 @@ export default function App() {
 
       </View>
     );
+
   }
 
 
-  // 11. Navegación principal
+  // 14. Navegación principal
 
   return (
-    <NavigationContainer>
+    <NavigationContainer theme={temaOscuro}>
+
+      {/* NUEVO: barra de estado con texto blanco */}
+
+      <StatusBar barStyle="light-content" />
 
       <Tab.Navigator
-        screenOptions={{
-          tabBarActiveTintColor: '#174C46',
-          tabBarInactiveTintColor: '#777777',
-        }}
+
+        screenOptions={({ route }) => ({
+
+          ...opcionesEncabezado,
+
+          // Iconos personalizados
+
+          tabBarIcon: ({ focused, color, size }) => (
+
+            <Ionicons
+              name={obtenerIcono(route.name, focused)}
+              size={size}
+              color={color}
+            />
+
+          ),
+
+          // Colores de las pestañas
+
+          tabBarActiveTintColor: colors.accent,
+
+          tabBarInactiveTintColor:
+            colors.textSecondary,
+
+          // Diseño de la barra inferior
+
+          tabBarStyle: {
+
+            backgroundColor: colors.card,
+            borderTopColor: colors.border,
+            borderTopWidth: 1,
+            paddingTop: 5,
+
+          },
+
+          tabBarLabelStyle: {
+
+            fontSize: 11,
+            fontWeight: '500',
+
+          },
+
+          tabBarHideOnKeyboard: true,
+
+        })}
+
       >
 
         <Tab.Screen name="Inicio">

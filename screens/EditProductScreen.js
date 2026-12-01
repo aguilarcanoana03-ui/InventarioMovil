@@ -10,6 +10,8 @@ import {
   Alert,
 } from 'react-native';
 
+import colors from '../theme/colors';
+
 const EditProductScreen = ({
   route,
   navigation,
@@ -25,7 +27,7 @@ const EditProductScreen = ({
     p => p.id === id
   );
 
-  // 2. Cargar los datos actuales en el formulario
+  // 2. Cargar los datos actuales
 
   const [nombre, setNombre] = useState(
     producto?.nombre || ''
@@ -53,7 +55,9 @@ const EditProductScreen = ({
 
     return (
       <View style={styles.container}>
-        <Text>Producto no encontrado.</Text>
+        <Text style={styles.subtitle}>
+          Producto no encontrado.
+        </Text>
       </View>
     );
 
@@ -116,7 +120,7 @@ const EditProductScreen = ({
       return;
     }
 
-    // Evitar códigos duplicados en otros productos
+    // Evitar códigos de barras duplicados
 
     const codigoExiste = productos.some(
       p =>
@@ -146,7 +150,7 @@ const EditProductScreen = ({
 
     };
 
-    // Enviar los cambios a App.js
+    // Enviar cambios a App.js
 
     onEdit(id, cambios);
 
@@ -165,6 +169,7 @@ const EditProductScreen = ({
     <ScrollView
       contentContainerStyle={styles.container}
       keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
     >
 
       <Text style={styles.title}>
@@ -172,68 +177,97 @@ const EditProductScreen = ({
       </Text>
 
       <Text style={styles.subtitle}>
-        Modificá los datos del producto.
+        Actualizá la información de tu inventario.
       </Text>
 
-      <Text style={styles.label}>
-        Nombre del producto
+      {/* Información general */}
+
+      <Text style={styles.sectionTitle}>
+        Información general
       </Text>
 
-      <TextInput
-        style={styles.input}
-        value={nombre}
-        onChangeText={setNombre}
-      />
+      <View style={styles.card}>
 
-      <Text style={styles.label}>
-        Código de barras
+        <Text style={styles.label}>
+          Nombre del producto
+        </Text>
+
+        <TextInput
+          style={styles.input}
+          value={nombre}
+          onChangeText={setNombre}
+          selectionColor={colors.accent}
+        />
+
+        <Text style={styles.label}>
+          Código de barras
+        </Text>
+
+        <TextInput
+          style={styles.input}
+          value={codigoBarras}
+          onChangeText={setCodigoBarras}
+          selectionColor={colors.accent}
+          autoCapitalize="none"
+        />
+
+        <Text style={styles.label}>
+          Categoría
+        </Text>
+
+        <TextInput
+          style={styles.input}
+          value={categoria}
+          onChangeText={setCategoria}
+          selectionColor={colors.accent}
+        />
+
+      </View>
+
+      {/* Precio y existencias */}
+
+      <Text style={styles.sectionTitle}>
+        Precio y existencias
       </Text>
 
-      <TextInput
-        style={styles.input}
-        value={codigoBarras}
-        onChangeText={setCodigoBarras}
-        autoCapitalize="none"
-      />
+      <View style={styles.card}>
 
-      <Text style={styles.label}>
-        Categoría
-      </Text>
+        <Text style={styles.label}>
+          Precio unitario (Gs.)
+        </Text>
 
-      <TextInput
-        style={styles.input}
-        value={categoria}
-        onChangeText={setCategoria}
-      />
+        <TextInput
+          style={styles.input}
+          value={precio}
+          onChangeText={setPrecio}
+          selectionColor={colors.accent}
+          keyboardType="numeric"
+        />
 
-      <Text style={styles.label}>
-        Precio unitario (Gs.)
-      </Text>
+        <Text style={styles.label}>
+          Stock mínimo
+        </Text>
 
-      <TextInput
-        style={styles.input}
-        value={precio}
-        onChangeText={setPrecio}
-        keyboardType="numeric"
-      />
+        <TextInput
+          style={styles.input}
+          value={stockMinimo}
+          onChangeText={setStockMinimo}
+          selectionColor={colors.accent}
+          keyboardType="numeric"
+        />
 
-      <Text style={styles.label}>
-        Stock mínimo
-      </Text>
-
-      <TextInput
-        style={styles.input}
-        value={stockMinimo}
-        onChangeText={setStockMinimo}
-        keyboardType="numeric"
-      />
+      </View>
 
       {/* Información del stock actual */}
 
       <View style={styles.notice}>
 
-        <Text style={styles.noticeTitle}>
-          Stock actual: {producto.stock} unidades
+        <Text style={styles.noticeLabel}>
+          EXISTENCIAS ACTUALES
+        </Text>
+
+        <Text style={styles.stockNumber}>
+          {producto.stock}
         </Text>
 
         <Text style={styles.noticeText}>
@@ -263,7 +297,7 @@ const EditProductScreen = ({
         onPress={() => navigation.goBack()}
       >
 
-        <Text style={styles.buttonText}>
+        <Text style={styles.cancelText}>
           Cancelar
         </Text>
 
@@ -273,80 +307,117 @@ const EditProductScreen = ({
   );
 };
 
-// 5. Estilos
+// 5. Estilos del diseño oscuro
 
 const styles = StyleSheet.create({
 
   container: {
     flexGrow: 1,
-    padding: 20,
-    backgroundColor: '#f5f5f5',
+    padding: 18,
+    backgroundColor: colors.background,
   },
 
   title: {
-    fontSize: 26,
+    fontSize: 28,
     fontWeight: 'bold',
-    color: '#174C46',
+    color: colors.text,
   },
 
   subtitle: {
-    fontSize: 15,
-    color: '#555555',
+    fontSize: 14,
+    color: colors.textSecondary,
     marginTop: 8,
-    marginBottom: 20,
+    marginBottom: 25,
+  },
+
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: colors.text,
+    marginBottom: 12,
+  },
+
+  card: {
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 14,
+    padding: 15,
+    marginBottom: 24,
   },
 
   label: {
-    fontSize: 15,
-    fontWeight: 'bold',
-    color: '#333333',
+    fontSize: 14,
+    fontWeight: '500',
+    color: colors.text,
     marginBottom: 8,
   },
 
   input: {
-    backgroundColor: '#ffffff',
+    backgroundColor: colors.input,
     borderWidth: 1,
-    borderColor: '#cccccc',
-    borderRadius: 8,
-    padding: 12,
-    fontSize: 16,
+    borderColor: colors.border,
+    borderRadius: 10,
+    padding: 13,
+    fontSize: 15,
+    color: colors.text,
     marginBottom: 18,
   },
 
   notice: {
-    backgroundColor: '#E5F0ED',
-    padding: 15,
-    borderRadius: 10,
-    marginBottom: 20,
+    backgroundColor: colors.primaryLight,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    padding: 20,
+    borderRadius: 14,
+    marginBottom: 24,
   },
 
-  noticeTitle: {
+  noticeLabel: {
+    fontSize: 13,
     fontWeight: 'bold',
-    color: '#174C46',
-    marginBottom: 5,
+    color: colors.accent,
+    letterSpacing: 1,
+  },
+
+  stockNumber: {
+    fontSize: 36,
+    fontWeight: 'bold',
+    color: colors.text,
+    marginVertical: 10,
   },
 
   noticeText: {
     fontSize: 13,
-    color: '#174C46',
+    color: colors.textSecondary,
     lineHeight: 20,
   },
 
   saveButton: {
-    backgroundColor: '#174C46',
-    padding: 16,
-    borderRadius: 8,
+    backgroundColor: colors.primary,
+    padding: 17,
+    borderRadius: 12,
     marginBottom: 12,
   },
 
   cancelButton: {
-    backgroundColor: '#777777',
-    padding: 16,
-    borderRadius: 8,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 17,
+    borderRadius: 12,
+    marginBottom: 20,
   },
 
   buttonText: {
-    color: '#ffffff',
+    color: colors.white,
+    fontSize: 16,
+    fontWeight: 'bold',
+    textAlign: 'center',
+  },
+
+  cancelText: {
+    color: colors.textSecondary,
     fontSize: 16,
     fontWeight: 'bold',
     textAlign: 'center',
