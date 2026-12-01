@@ -9,6 +9,7 @@ import {
   Alert,
   ScrollView,
   Keyboard,
+  Image,
 } from 'react-native';
 
 const ProductDetailScreen = ({
@@ -19,15 +20,13 @@ const ProductDetailScreen = ({
   onMove,
 }) => {
 
-  // 1. Estado para ingresar la cantidad
+  // 1. Estado de la cantidad
 
   const [cantidad, setCantidad] = useState('');
 
-  // 2. Recibir el identificador
+  // 2. Buscar el producto seleccionado
 
   const { id } = route.params;
-
-  // Buscar el producto seleccionado
 
   const producto = productos.find(
     p => p.id === id
@@ -41,55 +40,62 @@ const ProductDetailScreen = ({
     );
   }
 
-  // 3. Comprobar si existe stock bajo
+  // 3. Comprobar stock bajo
 
   const stockBajo =
     producto.stock <= producto.stockMinimo;
 
-  // 4. Registrar entrada o salida
+  // 4. Registrar entradas y salidas
 
   function manejarMovimiento(tipo) {
 
     const cantidadNumero = Number(cantidad);
-
-    // Validar la cantidad ingresada
 
     if (
       !cantidad.trim() ||
       !Number.isInteger(cantidadNumero) ||
       cantidadNumero <= 0
     ) {
+
       Alert.alert(
         'Cantidad incorrecta',
         'Ingresá una cantidad entera mayor a cero.'
       );
+
       return;
     }
-
-    // Evitar salidas superiores al stock
 
     if (
       tipo === 'salida' &&
       cantidadNumero > producto.stock
     ) {
+
       Alert.alert(
         'Stock insuficiente',
         'No hay suficientes unidades disponibles.'
       );
+
       return;
     }
 
-    // Enviar el movimiento a App.js
-
     onMove(id, tipo, cantidadNumero);
 
-    // Limpiar el campo y cerrar el teclado
-
     setCantidad('');
+
     Keyboard.dismiss();
   }
 
-  // 5. Eliminar producto
+  // 5. NUEVO: abrir pantalla de edición
+
+  function editarProducto() {
+
+    navigation.navigate('EditProduct', {
+      id: id
+    });
+
+  }
+
+  // 6. Eliminar producto
 
   function eliminarProducto() {
 
@@ -113,13 +119,37 @@ const ProductDetailScreen = ({
     );
   }
 
-  // 6. Interfaz
+  // 7. Interfaz
 
   return (
     <ScrollView
       contentContainerStyle={styles.container}
       keyboardShouldPersistTaps="handled"
     >
+
+      {/* Fotografía del producto */}
+
+      {producto.imagen ? (
+
+        <Image
+          source={{ uri: producto.imagen }}
+          style={styles.image}
+          resizeMode="contain"
+        />
+
+      ) : (
+
+        <View style={styles.imagePlaceholder}>
+
+          <Text style={styles.placeholderText}>
+            Sin fotografía
+          </Text>
+
+        </View>
+
+      )}
+
+      {/* Información del producto */}
 
       <Text style={styles.title}>
         {producto.nombre}
@@ -144,7 +174,7 @@ const ProductDetailScreen = ({
         </Text>
 
         <Text style={styles.value}>
-          {producto.precio} Gs.
+          {producto.precio.toLocaleString('es-PY')} Gs.
         </Text>
 
         <Text style={styles.label}>
@@ -157,7 +187,7 @@ const ProductDetailScreen = ({
 
       </View>
 
-      {/* Tarjeta de existencias */}
+      {/* Existencias actuales */}
 
       <View style={[
         styles.stockCard,
@@ -177,14 +207,16 @@ const ProductDetailScreen = ({
         </Text>
 
         {stockBajo && (
+
           <Text style={styles.warning}>
             ¡Alerta de stock bajo!
           </Text>
+
         )}
 
       </View>
 
-      {/* Formulario de movimientos */}
+      {/* Registrar movimiento */}
 
       <Text style={styles.subtitle}>
         Registrar movimiento
@@ -198,46 +230,63 @@ const ProductDetailScreen = ({
         keyboardType="numeric"
       />
 
-      {/* Botones de entrada y salida */}
-
       <View style={styles.buttonRow}>
 
         <Pressable
           style={styles.entryButton}
           onPress={() => manejarMovimiento('entrada')}
         >
+
           <Text style={styles.buttonText}>
             + Entrada
           </Text>
+
         </Pressable>
 
         <Pressable
           style={styles.exitButton}
           onPress={() => manejarMovimiento('salida')}
         >
+
           <Text style={styles.buttonText}>
             - Salida
           </Text>
+
         </Pressable>
 
       </View>
 
-      {/* Botón de eliminación */}
+      {/* NUEVO: botón para editar producto */}
+
+      <Pressable
+        style={styles.editButton}
+        onPress={editarProducto}
+      >
+
+        <Text style={styles.buttonText}>
+          Editar producto
+        </Text>
+
+      </Pressable>
+
+      {/* Eliminar producto */}
 
       <Pressable
         style={styles.deleteButton}
         onPress={eliminarProducto}
       >
+
         <Text style={styles.buttonText}>
           Eliminar producto
         </Text>
+
       </Pressable>
 
     </ScrollView>
   );
 };
 
-// 7. Estilos
+// 8. Estilos
 
 const styles = StyleSheet.create({
 
@@ -245,6 +294,28 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     padding: 20,
     backgroundColor: '#f5f5f5',
+  },
+
+  image: {
+    width: '100%',
+    height: 220,
+    backgroundColor: '#ffffff',
+    borderRadius: 12,
+    marginBottom: 20,
+  },
+
+  imagePlaceholder: {
+    height: 120,
+    backgroundColor: '#E5F0ED',
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+
+  placeholderText: {
+    color: '#174C46',
+    fontSize: 16,
   },
 
   title: {
@@ -346,6 +417,16 @@ const styles = StyleSheet.create({
     padding: 15,
     borderRadius: 8,
     alignItems: 'center',
+  },
+
+  // NUEVO: estilo del botón de edición
+
+  editButton: {
+    backgroundColor: '#2563A6',
+    padding: 15,
+    borderRadius: 8,
+    alignItems: 'center',
+    marginBottom: 12,
   },
 
   deleteButton: {

@@ -27,6 +27,7 @@ import ProductDetailScreen from './screens/ProductDetailScreen';
 import MovementsScreen from './screens/MovementsScreen';
 import CatalogScreen from './screens/CatalogScreen';
 import CatalogDetailScreen from './screens/CatalogDetailScreen';
+import EditProductScreen from './screens/EditProductScreen';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -37,7 +38,8 @@ const Stack = createNativeStackNavigator();
 function ProductStack({
   productos,
   onDelete,
-  onMove
+  onMove,
+  onEdit,
 }) {
 
   return (
@@ -65,6 +67,21 @@ function ProductStack({
             productos={productos}
             onDelete={onDelete}
             onMove={onMove}
+          />
+        )}
+      </Stack.Screen>
+
+      {/* NUEVO: pantalla de edición */}
+
+      <Stack.Screen
+        name="EditProduct"
+        options={{ title: 'Editar producto' }}
+      >
+        {(props) => (
+          <EditProductScreen
+            {...props}
+            productos={productos}
+            onEdit={onEdit}
           />
         )}
       </Stack.Screen>
@@ -109,15 +126,13 @@ export default function App() {
     movimientos: [],
   });
 
-  // NUEVO: estados para controlar el almacenamiento
-
   const [datosCargados, setDatosCargados] = useState(false);
   const [errorCarga, setErrorCarga] = useState('');
 
   const { productos, movimientos } = inventario;
 
 
-  // 4. NUEVO: recuperar los datos guardados
+  // 4. Recuperar los datos guardados
 
   useEffect(() => {
 
@@ -140,7 +155,9 @@ export default function App() {
             !Array.isArray(datosGuardados.productos) ||
             !Array.isArray(datosGuardados.movimientos)
           ) {
+
             throw new Error('Inventario inválido');
+
           }
 
           setInventario(datosGuardados);
@@ -166,7 +183,7 @@ export default function App() {
   }, []);
 
 
-  // 5. NUEVO: guardar los datos automáticamente
+  // 5. Guardar los datos automáticamente
 
   useEffect(() => {
 
@@ -208,6 +225,7 @@ export default function App() {
   function agregarProducto(nuevoProducto) {
 
     const movimientoInicial = {
+
       id: Date.now().toString(),
       productoId: nuevoProducto.id,
       nombreProducto: nuevoProducto.nombre,
@@ -215,6 +233,7 @@ export default function App() {
       cantidad: nuevoProducto.stock,
       fecha: new Date().toISOString(),
       motivo: 'Stock inicial',
+
     };
 
     setInventario(anterior => ({
@@ -248,7 +267,27 @@ export default function App() {
   }
 
 
-  // 8. Registrar entradas y salidas
+  // 8. NUEVO: editar productos
+
+  function editarProducto(id, cambios) {
+
+    setInventario(anterior => ({
+
+      ...anterior,
+
+      productos: anterior.productos.map(p =>
+
+        p.id === id
+          ? { ...p, ...cambios }
+          : p
+
+      ),
+
+    }));
+  }
+
+
+  // 9. Registrar entradas y salidas
 
   function registrarMovimiento(id, tipo, cantidad) {
 
@@ -300,6 +339,7 @@ export default function App() {
       // Crear el movimiento
 
       const nuevoMovimiento = {
+
         id: movimientoId,
         productoId: id,
         nombreProducto: producto.nombre,
@@ -307,9 +347,10 @@ export default function App() {
         cantidad: cantidad,
         fecha: fecha,
         motivo: 'Movimiento manual',
+
       };
 
-      // Actualizar el inventario y el historial
+      // Actualizar inventario e historial
 
       return {
 
@@ -330,7 +371,7 @@ export default function App() {
   }
 
 
-  // 9. NUEVO: pantalla de carga del inventario
+  // 10. Pantalla de carga del inventario
 
   if (!datosCargados) {
 
@@ -374,7 +415,7 @@ export default function App() {
   }
 
 
-  // 10. Navegación principal
+  // 11. Navegación principal
 
   return (
     <NavigationContainer>
@@ -421,6 +462,7 @@ export default function App() {
               productos={productos}
               onDelete={eliminarProducto}
               onMove={registrarMovimiento}
+              onEdit={editarProducto}
             />
           )}
 
