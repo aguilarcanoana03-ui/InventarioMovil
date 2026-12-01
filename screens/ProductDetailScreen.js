@@ -1,12 +1,14 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 import {
   View,
   Text,
+  TextInput,
   Pressable,
   StyleSheet,
   Alert,
   ScrollView,
+  Keyboard,
 } from 'react-native';
 
 const ProductDetailScreen = ({
@@ -14,19 +16,22 @@ const ProductDetailScreen = ({
   navigation,
   productos,
   onDelete,
+  onMove,
 }) => {
 
-  // 1. Recibimos el identificador del producto
+  // 1. Estado para ingresar la cantidad
+
+  const [cantidad, setCantidad] = useState('');
+
+  // 2. Recibir el identificador
 
   const { id } = route.params;
 
-  // 2. Buscamos el producto en el arreglo
+  // Buscar el producto seleccionado
 
   const producto = productos.find(
     p => p.id === id
   );
-
-  // 3. Verificamos que el producto exista
 
   if (!producto) {
     return (
@@ -36,7 +41,55 @@ const ProductDetailScreen = ({
     );
   }
 
-  // 4. Función para eliminar el producto
+  // 3. Comprobar si existe stock bajo
+
+  const stockBajo =
+    producto.stock <= producto.stockMinimo;
+
+  // 4. Registrar entrada o salida
+
+  function manejarMovimiento(tipo) {
+
+    const cantidadNumero = Number(cantidad);
+
+    // Validar la cantidad ingresada
+
+    if (
+      !cantidad.trim() ||
+      !Number.isInteger(cantidadNumero) ||
+      cantidadNumero <= 0
+    ) {
+      Alert.alert(
+        'Cantidad incorrecta',
+        'Ingresá una cantidad entera mayor a cero.'
+      );
+      return;
+    }
+
+    // Evitar salidas superiores al stock
+
+    if (
+      tipo === 'salida' &&
+      cantidadNumero > producto.stock
+    ) {
+      Alert.alert(
+        'Stock insuficiente',
+        'No hay suficientes unidades disponibles.'
+      );
+      return;
+    }
+
+    // Enviar el movimiento a App.js
+
+    onMove(id, tipo, cantidadNumero);
+
+    // Limpiar el campo y cerrar el teclado
+
+    setCantidad('');
+    Keyboard.dismiss();
+  }
+
+  // 5. Eliminar producto
 
   function eliminarProducto() {
 
@@ -60,10 +113,13 @@ const ProductDetailScreen = ({
     );
   }
 
-  // 5. Interfaz
+  // 6. Interfaz
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView
+      contentContainerStyle={styles.container}
+      keyboardShouldPersistTaps="handled"
+    >
 
       <Text style={styles.title}>
         {producto.nombre}
@@ -101,7 +157,12 @@ const ProductDetailScreen = ({
 
       </View>
 
-      <View style={styles.stockCard}>
+      {/* Tarjeta de existencias */}
+
+      <View style={[
+        styles.stockCard,
+        stockBajo && styles.lowStockCard
+      ]}>
 
         <Text style={styles.stockLabel}>
           Existencias actuales
@@ -115,7 +176,53 @@ const ProductDetailScreen = ({
           Unidades disponibles
         </Text>
 
+        {stockBajo && (
+          <Text style={styles.warning}>
+            ¡Alerta de stock bajo!
+          </Text>
+        )}
+
       </View>
+
+      {/* Formulario de movimientos */}
+
+      <Text style={styles.subtitle}>
+        Registrar movimiento
+      </Text>
+
+      <TextInput
+        style={styles.input}
+        placeholder="Ingresar cantidad"
+        value={cantidad}
+        onChangeText={setCantidad}
+        keyboardType="numeric"
+      />
+
+      {/* Botones de entrada y salida */}
+
+      <View style={styles.buttonRow}>
+
+        <Pressable
+          style={styles.entryButton}
+          onPress={() => manejarMovimiento('entrada')}
+        >
+          <Text style={styles.buttonText}>
+            + Entrada
+          </Text>
+        </Pressable>
+
+        <Pressable
+          style={styles.exitButton}
+          onPress={() => manejarMovimiento('salida')}
+        >
+          <Text style={styles.buttonText}>
+            - Salida
+          </Text>
+        </Pressable>
+
+      </View>
+
+      {/* Botón de eliminación */}
 
       <Pressable
         style={styles.deleteButton}
@@ -130,7 +237,7 @@ const ProductDetailScreen = ({
   );
 };
 
-// 6. Estilos
+// 7. Estilos
 
 const styles = StyleSheet.create({
 
@@ -179,6 +286,10 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
 
+  lowStockCard: {
+    backgroundColor: '#B45309',
+  },
+
   stockLabel: {
     color: '#ffffff',
     fontSize: 16,
@@ -189,6 +300,52 @@ const styles = StyleSheet.create({
     fontSize: 45,
     fontWeight: 'bold',
     marginVertical: 10,
+  },
+
+  warning: {
+    color: '#ffffff',
+    fontWeight: 'bold',
+    fontSize: 16,
+    marginTop: 10,
+  },
+
+  subtitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#333333',
+    marginBottom: 10,
+  },
+
+  input: {
+    backgroundColor: '#ffffff',
+    borderWidth: 1,
+    borderColor: '#cccccc',
+    borderRadius: 8,
+    padding: 12,
+    marginBottom: 15,
+    fontSize: 16,
+  },
+
+  buttonRow: {
+    flexDirection: 'row',
+    gap: 10,
+    marginBottom: 20,
+  },
+
+  entryButton: {
+    flex: 1,
+    backgroundColor: '#174C46',
+    padding: 15,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+
+  exitButton: {
+    flex: 1,
+    backgroundColor: '#B45309',
+    padding: 15,
+    borderRadius: 8,
+    alignItems: 'center',
   },
 
   deleteButton: {

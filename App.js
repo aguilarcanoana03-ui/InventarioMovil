@@ -9,22 +9,22 @@ import { createBottomTabNavigator }
 import { createNativeStackNavigator }
   from '@react-navigation/native-stack';
 
-// 1. Importar las pantallas
-
 import HomeScreen from './screens/HomeScreen';
 import AddProductScreen from './screens/AddProductScreen';
 import ProductsScreen from './screens/ProductsScreen';
 import ProductDetailScreen from './screens/ProductDetailScreen';
 import MovementsScreen from './screens/MovementsScreen';
 
-// 2. Crear los navegadores
-
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
 
-// 3. Navegación Stack dentro de Productos
+// 1. Navegación Stack de productos
 
-function ProductStack({ productos, onDelete }) {
+function ProductStack({
+  productos,
+  onDelete,
+  onMove
+}) {
 
   return (
     <Stack.Navigator>
@@ -50,6 +50,7 @@ function ProductStack({ productos, onDelete }) {
             {...props}
             productos={productos}
             onDelete={onDelete}
+            onMove={onMove}
           />
         )}
       </Stack.Screen>
@@ -58,36 +59,135 @@ function ProductStack({ productos, onDelete }) {
   );
 }
 
-// 4. Componente principal
+// 2. Componente principal
 
 export default function App() {
 
-  // Estado compartido entre las pantallas
+  // Estado compartido del inventario
 
-  const [productos, setProductos] = useState([]);
+  const [inventario, setInventario] = useState({
+    productos: [],
+    movimientos: [],
+  });
 
-  // Función para agregar productos
+  const { productos, movimientos } = inventario;
+
+  // 3. Agregar productos
 
   function agregarProducto(nuevoProducto) {
 
-    setProductos(anterior => [
-      ...anterior,
-      nuevoProducto
-    ]);
+    const movimientoInicial = {
+      id: Date.now().toString(),
+      productoId: nuevoProducto.id,
+      nombreProducto: nuevoProducto.nombre,
+      tipo: 'entrada',
+      cantidad: nuevoProducto.stock,
+      fecha: new Date().toISOString(),
+      motivo: 'Stock inicial',
+    };
 
+    setInventario(anterior => ({
+      productos: [
+        ...anterior.productos,
+        nuevoProducto
+      ],
+
+      movimientos: nuevoProducto.stock > 0
+        ? [movimientoInicial, ...anterior.movimientos]
+        : anterior.movimientos,
+    }));
   }
 
-  // Función para eliminar productos
+  // 4. Eliminar productos
 
   function eliminarProducto(id) {
 
-    setProductos(anterior =>
-      anterior.filter(p => p.id !== id)
-    );
+    setInventario(anterior => ({
+      ...anterior,
 
+      productos: anterior.productos.filter(
+        p => p.id !== id
+      ),
+    }));
   }
 
-  // 5. Navegación principal
+  // 5. Registrar entradas y salidas
+
+  function registrarMovimiento(id, tipo, cantidad) {
+
+    // Validar cantidad y tipo de movimiento
+
+    if (
+      !Number.isInteger(cantidad) ||
+      cantidad <= 0 ||
+      (tipo !== 'entrada' && tipo !== 'salida')
+    ) {
+      return;
+    }
+
+    const movimientoId = Date.now().toString();
+    const fecha = new Date().toISOString();
+
+    setInventario(anterior => {
+
+      // Buscar el producto
+
+      const producto = anterior.productos.find(
+        p => p.id === id
+      );
+
+      if (!producto) {
+        return anterior;
+      }
+
+      // Calcular las nuevas existencias
+
+      let nuevoStock;
+
+      if (tipo === 'entrada') {
+        nuevoStock = producto.stock + cantidad;
+      } else {
+        nuevoStock = producto.stock - cantidad;
+      }
+
+      // Evitar existencias negativas
+
+      if (nuevoStock < 0) {
+        return anterior;
+      }
+
+      // Crear el movimiento
+
+      const nuevoMovimiento = {
+        id: movimientoId,
+        productoId: id,
+        nombreProducto: producto.nombre,
+        tipo: tipo,
+        cantidad: cantidad,
+        fecha: fecha,
+        motivo: 'Movimiento manual',
+      };
+
+      // Actualizar el inventario y el historial
+
+      return {
+
+        productos: anterior.productos.map(p =>
+          p.id === id
+            ? { ...p, stock: nuevoStock }
+            : p
+        ),
+
+        movimientos: [
+          nuevoMovimiento,
+          ...anterior.movimientos
+        ],
+
+      };
+    });
+  }
+
+  // 6. Navegación principal
 
   return (
     <NavigationContainer>
@@ -126,14 +226,19 @@ export default function App() {
             <ProductStack
               productos={productos}
               onDelete={eliminarProducto}
+              onMove={registrarMovimiento}
             />
           )}
         </Tab.Screen>
 
-        <Tab.Screen
-          name="Historial"
-          component={MovementsScreen}
-        />
+        <Tab.Screen name="Historial">
+          {(props) => (
+            <MovementsScreen
+              {...props}
+              movimientos={movimientos}
+            />
+          )}
+        </Tab.Screen>
 
       </Tab.Navigator>
 
