@@ -16,35 +16,21 @@ import {
 
 import colors from '../theme/colors';
 
-// 1. Consultar todos los productos
+// NUEVO: importar servicio y constantes
 
-const API_URL = 'https://dummyjson.com/products?limit=0';
+import { getProductList } from '../services/productService';
 
-// 2. Categorías tecnológicas
-
-const categoriasTecnologicas = [
-  'laptops',
-  'smartphones',
-  'tablets',
-  'mobile-accessories',
-];
-
-// Traducir los nombres de las categorías
-
-const nombresCategorias = {
-  laptops: 'Notebooks',
-  smartphones: 'Celulares',
-  tablets: 'Tablets',
-  'mobile-accessories': 'Accesorios',
-};
+import { NOMBRES_CATEGORIAS } from '../constants/api';
 
 export default function CatalogScreen({ navigation }) {
+
+  // 1. Estados
 
   const [productosAPI, setProductosAPI] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // 3. Consultar la API
+  // 2. Obtener productos mediante el servicio
 
   const cargarProductos = useCallback(async () => {
 
@@ -53,22 +39,9 @@ export default function CatalogScreen({ navigation }) {
 
     try {
 
-      const response = await fetch(API_URL);
+      const datos = await getProductList();
 
-      if (!response.ok) {
-        throw new Error(`Error HTTP ${response.status}`);
-      }
-
-      const json = await response.json();
-
-      // Seleccionar solamente productos tecnológicos
-
-      const productosTecnologicos =
-        (json.products || []).filter(p =>
-          categoriasTecnologicas.includes(p.category)
-        );
-
-      setProductosAPI(productosTecnologicos);
+      setProductosAPI(datos);
 
     } catch (e) {
 
@@ -87,7 +60,7 @@ export default function CatalogScreen({ navigation }) {
     cargarProductos();
   }, [cargarProductos]);
 
-  // 4. Estado de carga
+  // 3. Estado de carga
 
   if (loading) {
 
@@ -107,7 +80,7 @@ export default function CatalogScreen({ navigation }) {
     );
   }
 
-  // 5. Estado de error
+  // 4. Estado de error
 
   if (error) {
 
@@ -133,7 +106,7 @@ export default function CatalogScreen({ navigation }) {
     );
   }
 
-  // 6. Interfaz del catálogo
+  // 5. Interfaz del catálogo
 
   return (
 
@@ -192,7 +165,7 @@ export default function CatalogScreen({ navigation }) {
               </Text>
 
               <Text style={styles.category}>
-                {nombresCategorias[item.category]
+                {NOMBRES_CATEGORIAS[item.category]
                   || item.category}
               </Text>
 
@@ -212,7 +185,7 @@ export default function CatalogScreen({ navigation }) {
   );
 }
 
-// 7. Estilos del nuevo diseño
+// 6. Estilos
 
 const styles = StyleSheet.create({
 
